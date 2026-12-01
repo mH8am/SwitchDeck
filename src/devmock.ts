@@ -1,0 +1,24 @@
+// Development only: lets the interface run in a browser with sample data.
+import { mockIPC } from "@tauri-apps/api/mocks";
+
+export function install() {
+  const rank = (name: string, points: string | null) => ({ name, points, wins: null, losses: null, fetched_at: Date.now() - 600_000 });
+  const info = { lol: null, tft: null, valorant: null, bans: [] as object[], decay: null as object | null, checked_at: null as number | null };
+  const accounts = [
+    { id: "1", label: "Valorant main", username: "sample_valo", default_game: "valorant", color: "#ff4655", riot_id: "Sample#EUW", region: "euw", info: { ...info, valorant: rank("Diamond 1", "38 RR"), bans: [{ scope: "lol", until_ms: Date.now() + 5 * 86_400_000 }] } },
+    { id: "2", label: "Ranked League", username: "sample_lol", default_game: "league_of_legends", color: "#2f7fd8", riot_id: "Sample#EUW", region: "euw", info: { ...info, lol: rank("Diamond II", "54 LP"), tft: rank("Unranked", null), decay: { solo_days: 3, flex_days: 12, read_at: Date.now() }, checked_at: Date.now() } },
+    { id: "3", label: "TFT nights", username: "sample_tft", default_game: "tft", color: "#8c5cf0", riot_id: null, region: null, info },
+    { id: "4", label: "Runeterra", username: "sample_lor", default_game: "runeterra", color: "#1f9d7a", riot_id: null, region: null, info },
+  ];
+  mockIPC(
+    (cmd) => {
+      if (cmd === "get_state")
+        return { accounts, settings: { launch_game_after_login: true, show_on_logout: true, has_pin: false, has_valorant_key: false }, autostart: false, locked: false, platform: "macos" };
+      if (cmd === "riot_status") return { client_running: true, signed_in: true, username: "sample_lol", riot_id: "Sample#EUW" };
+      if (cmd === "refresh_ranks") return new Promise(() => {});
+      if (cmd === "switch_account") return new Promise(() => {});
+      return null;
+    },
+    { shouldMockEvents: true },
+  );
+}

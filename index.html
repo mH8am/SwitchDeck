@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SwitchDeck</title>
+    <link rel="stylesheet" href="/src/styles.css" />
+  </head>
+  <body>
+    <main id="lock" class="lock hidden">
+      <form id="unlock-form" class="lock-card stack">
+        <div class="mark">SD</div>
+        <h2>Welcome back</h2>
+        <label>PIN<input id="unlock-pin" type="password" inputmode="numeric" autocomplete="off" required /></label>
+        <button type="submit" class="primary big">Unlock</button>
+      </form>
+    </main>
+
+    <div id="app" class="shell hidden">
+      <nav class="rail" aria-label="Games">
+        <div class="mark" title="SwitchDeck">SD</div>
+        <div id="filters" class="filters"></div>
+        <button id="open-settings" class="rail-btn" type="button"><span class="glyph">⚙</span>Settings</button>
+      </nav>
+
+      <section class="stage">
+        <header class="topbar">
+          <div>
+            <h1 id="heading">Your accounts</h1>
+            <div id="session" class="session">Checking Riot Client…</div>
+          </div>
+          <input id="search" type="search" placeholder="Search  ⌘F" autocomplete="off" />
+          <button id="add" class="outline" type="button">+ Add account</button>
+        </header>
+        <ul id="accounts" class="grid"></ul>
+        <div id="empty" class="empty hidden">
+          <h2 id="empty-title"></h2>
+          <p id="empty-text" class="muted"></p>
+          <button id="empty-add" class="primary" type="button">Add account</button>
+        </div>
+      </section>
+
+      <aside class="panel">
+        <div id="detail" class="detail hidden">
+          <div id="detail-art" class="art big-art"></div>
+          <h2 id="detail-name"></h2>
+          <div id="detail-user" class="muted"></div>
+          <div id="detail-game" class="tag"></div>
+          <div id="detail-alerts" class="alerts"></div>
+          <dl id="detail-ranks" class="ranks"></dl>
+          <div class="updated"><small id="detail-updated" class="muted"></small><button id="refresh" class="ghost" type="button">↻ Refresh ranks</button></div>
+          <div class="spacer"></div>
+          <button id="play" class="primary play" type="button">Play</button>
+          <button id="signin-only" class="outline" type="button">Sign in only</button>
+          <div class="row">
+            <button id="edit" class="ghost" type="button">Edit</button>
+            <button id="delete" class="ghost danger" type="button">Delete</button>
+          </div>
+        </div>
+        <div id="detail-none" class="muted">Pick an account to get started.</div>
+      </aside>
+
+      <div id="progress" class="overlay hidden" role="status" aria-live="polite">
+        <div class="overlay-card">
+          <div id="progress-art" class="art"></div>
+          <h2 id="progress-title"></h2>
+          <ol id="steps" class="steps">
+            <li>Prepare client</li>
+            <li>Sign in</li>
+            <li>Confirm</li>
+            <li>Launch</li>
+          </ol>
+          <p id="progress-text"></p>
+          <button id="cancel-switch" class="outline" type="button">Cancel</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="banner" class="toast hidden" role="alert"><span id="banner-text"></span><button id="banner-close" type="button" aria-label="Dismiss">✕</button></div>
+
+    <dialog id="account-dialog">
+      <form id="account-form" method="dialog" class="stack">
+        <h2 id="account-title">Add account</h2>
+        <label>Name this account<input name="label" placeholder="Valorant main" required /></label>
+        <label>Riot username<input name="username" autocomplete="off" required /></label>
+        <label>Password<input name="password" type="password" autocomplete="new-password" /></label>
+        <small id="password-hint" class="muted hidden">Leave empty to keep the saved password.</small>
+        <label>Riot ID (for ranks)<input name="riot_id" placeholder="Name#TAG, filled in when you sign in" autocomplete="off" pattern=".+#.+" title="Name#TAG" /></label>
+        <label>Region
+          <select name="region">
+            <option value="">Detect when I sign in</option>
+            <option value="euw">Europe West</option><option value="eune">Europe Nordic &amp; East</option><option value="na">North America</option>
+            <option value="kr">Korea</option><option value="br">Brazil</option><option value="lan">Latin America North</option>
+            <option value="las">Latin America South</option><option value="oce">Oceania</option><option value="tr">Turkey</option>
+            <option value="ru">Russia</option><option value="jp">Japan</option><option value="me">Middle East</option>
+            <option value="sg">Singapore</option><option value="ph">Philippines</option><option value="th">Thailand</option>
+            <option value="tw">Taiwan</option><option value="vn">Vietnam</option>
+          </select>
+        </label>
+        <label>Main game
+          <select name="default_game">
+            <option value="">None</option>
+            <option value="valorant" data-win-only>Valorant</option>
+            <option value="league_of_legends">League of Legends</option>
+            <option value="tft">Teamfight Tactics</option>
+            <option value="runeterra" data-win-only>Legends of Runeterra</option>
+          </select>
+        </label>
+        <label>Colour<input name="color" type="color" value="#ff4655" /></label>
+        <small class="muted">Your password stays on this computer, in Keychain / Credential Manager.</small>
+        <div class="row end">
+          <button type="button" id="account-cancel" class="ghost">Cancel</button>
+          <button type="submit" class="primary">Save</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="settings-dialog">
+      <form id="settings-form" method="dialog" class="stack">
+        <h2>Settings</h2>
+        <label class="check"><input type="checkbox" name="launch_game_after_login" /> Play launches the account's main game</label>
+        <label class="check"><input type="checkbox" name="show_on_logout" /> Open this app when I sign out of the Riot Client</label>
+        <label class="check"><input type="checkbox" name="autostart" /> Start with my computer (in the tray)</label>
+        <fieldset class="stack">
+          <legend>Valorant ranks</legend>
+          <label>HenrikDev API key (free, from api.henrikdev.xyz)<input name="valorant_key" type="password" autocomplete="off" /></label>
+          <div class="row">
+            <button type="button" id="save-key" class="outline">Save key</button>
+            <button type="button" id="remove-key" class="ghost">Remove key</button>
+          </div>
+        </fieldset>
+        <small class="muted">Rank lookups send each account's Riot ID and region to op.gg (LoL, TFT) and api.henrikdev.xyz (Valorant). Passwords and usernames are never sent.</small>
+        <fieldset class="stack">
+          <legend>PIN lock</legend>
+          <label id="current-pin-row">Current PIN<input name="current_pin" type="password" autocomplete="off" /></label>
+          <label>New PIN (empty = no PIN)<input name="new_pin" type="password" autocomplete="off" /></label>
+          <button type="button" id="save-pin" class="outline">Update PIN</button>
+        </fieldset>
+        <small class="muted">SwitchDeck is an independent tool. It is not made or endorsed by Riot Games.</small>
+        <div class="row end">
+          <button type="button" id="settings-cancel" class="ghost">Close</button>
+          <button type="submit" class="primary">Save</button>
+        </div>
+      </form>
+    </dialog>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
