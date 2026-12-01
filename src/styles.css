@@ -149,3 +149,12 @@ body.win .drag { display: block; position: fixed; top: 0; left: 0; right: 138px;
 
 .credit { color: var(--muted); }
 .credit strong { color: var(--text); font-family: var(--display); letter-spacing: 0.06em; }
+
+/* Updates */
+.update-bar { display: flex; align-items: center; gap: 10px; margin: -6px 0 14px; padding: 8px 8px 8px 14px; background: var(--card); border: 1px solid var(--line); border-left: 4px solid var(--ok); border-radius: 4px; }
+.update-bar > span { flex: 1; min-width: 0; }
+.update-bar button.ghost { flex: 0; }
+.must-update { position: fixed; inset: 0; z-index: 30; display: grid; place-items: center; background: var(--bg); }
+.must-update .lock-card { width: min(380px, 90vw); }
+.must-update p { margin: 0; line-height: 1.5; white-space: pre-line; }
+.version-row { align-items: center; justify-content: space-between; }

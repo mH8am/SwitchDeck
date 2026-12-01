@@ -97,6 +97,9 @@ pub async fn switch_account(
     state: State<'_, AppState>,
 ) -> AppResult<()> {
     require_unlocked(&state)?;
+    if state.outdated.load(Ordering::SeqCst) {
+        return Err(AppError::Unknown("This version of SwitchDeck is no longer supported. Update it to keep switching accounts.".into()));
+    }
     if state.switching.swap(true, Ordering::SeqCst) {
         return Err(AppError::Unknown("A switch is already in progress.".into()));
     }

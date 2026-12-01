@@ -3,6 +3,8 @@ name: Release
 on:
   push:
     branches: [main]
+    # Editing update.json or docs only changes what users are told; no new build needed.
+    paths-ignore: ["update.json", "**.md"]
     tags: ["v*"]
   workflow_dispatch:
 
@@ -41,6 +43,9 @@ jobs:
         id: tauri
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # Signs the in-app update packages (not the same as Windows code signing).
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ""
         with:
           # Every push (branch or tag) creates or updates the draft release for the current version.
           tagName: v__VERSION__

@@ -5,6 +5,7 @@ mod ranks;
 mod riot;
 mod settings;
 mod state;
+mod update;
 mod vault;
 mod watcher;
 
@@ -31,6 +32,7 @@ pub fn run() {
             Some(vec!["--minimized"]),
         ))
         .plugin(tauri_plugin_notification::init())
+        .plugin(tauri_plugin_updater::Builder::new().build())
         .plugin(tauri_plugin_aptabase::Builder::new(APTABASE_APP_KEY).build())
         .setup(|app| {
             riot::process::kill_debug_windows(); // left over from a crash
@@ -57,6 +59,7 @@ pub fn run() {
                 switching: AtomicBool::new(false),
                 cancel: Default::default(),
                 unlocked: AtomicBool::new(unlocked),
+                outdated: AtomicBool::new(false),
             });
 
             let show = MenuItem::with_id(app, "show", "Show SwitchDeck", true, None::<&str>)?;
@@ -117,6 +120,8 @@ pub fn run() {
             commands::riot_status,
             commands::update_settings,
             commands::set_pin,
+            update::check_update,
+            update::install_update,
         ])
         .run(tauri::generate_context!())
         .expect("error while running SwitchDeck");

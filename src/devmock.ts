@@ -14,6 +14,8 @@ export function install() {
     (cmd) => {
       if (cmd === "get_state")
         return { accounts, settings: { launch_game_after_login: true, show_on_logout: true, has_pin: false, has_valorant_key: false, usage_stats: true }, autostart: false, locked: false, platform: "macos" };
+      if (cmd === "check_update") return { current: "0.1.2", latest: "0.1.3", available: true, mandatory: false, message: null };
+      if (cmd === "plugin:app|version") return "0.1.2";
       if (cmd === "riot_status") return { client_running: true, signed_in: true, username: "sample_lol", riot_id: "Sample#EUW" };
       if (cmd === "refresh_ranks") return new Promise(() => {});
       if (cmd === "switch_account") return new Promise(() => {});

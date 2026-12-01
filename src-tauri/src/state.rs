@@ -14,4 +14,6 @@ pub struct AppState {
     pub cancel: tokio::sync::Notify,
     /// False until the PIN is entered (true when no PIN is set).
     pub unlocked: AtomicBool,
+    /// This version is below the minimum supported one; switching is refused until it updates.
+    pub outdated: AtomicBool,
 }

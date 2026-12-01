@@ -39,10 +39,22 @@
     "category": "Utility",
     "shortDescription": "Switch between your accounts in the Riot Client",
     "windows": {
-      "nsis": { "installerIcon": "icons/icon.ico" }
+      "nsis": {
+        "installerIcon": "icons/icon.ico"
+      }
     },
     "macOS": {
       "signingIdentity": "-"
+    },
+    "createUpdaterArtifacts": true
+  },
+  "plugins": {
+    "updater": {
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IEQ2RTQ2NzBENDMzMUIyRDQKUldUVXNqRkREV2ZrMW5JOCs4cHBPQm9taWJRT0FTOXc0WkUwd21pYmxTQVR1cGhhd3VmMzcya2kK",
+      "requireSignedVersion": true,
+      "windows": {
+        "installMode": "passive"
+      }
     }
   }
 }

@@ -5,8 +5,9 @@ import "@fontsource/barlow-condensed/500.css";
 import "@fontsource/barlow-condensed/600.css";
 import "@fontsource/barlow-condensed/700.css";
 import { getCurrentWindow } from "@tauri-apps/api/window";
+import { getVersion } from "@tauri-apps/api/app";
 import { ago, banLines, canLookUp, decayLines, decayNote, rankOf, rankText, ranksAreStale } from "./insights";
-import { api, events, errorMessage, type Account, type AccountInput, type Game, type SessionStatus, type Snapshot } from "./api";
+import { api, events, errorMessage, type UpdateInfo, type Account, type AccountInput, type Game, type SessionStatus, type Snapshot } from "./api";
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 
@@ -195,11 +196,13 @@ function renderInsights(acc: Account) {
   if (note) alerts.push(el("div", "alert", note));
   $("detail-alerts").replaceChildren(...alerts);
 
-  const rows = (["league_of_legends", "tft", "valorant"] as const).flatMap((game) => {
+  // Valorant ranks need a HenrikDev key; the Settings field is hidden for now, so the row only
+  // shows for accounts that already have a Valorant rank saved.
+  const games = (["league_of_legends", "tft", "valorant"] as const).filter((g) => g !== "valorant" || rankOf(acc, g));
+  const rows = games.flatMap((game) => {
     const rank = rankOf(acc, game);
     const record = rank?.wins != null && rank.losses != null ? ` (${rank.wins}W ${rank.losses}L)` : "";
-    const missing = game === "valorant" && !snapshot.settings.has_valorant_key ? "Add key in Settings" : "—";
-    const value = el("dd", rank ? "" : "muted", rank ? rankText(rank) + record : missing);
+    const value = el("dd", rank ? "" : "muted", rank ? rankText(rank) + record : "—");
     return [el("dt", "", game === "league_of_legends" ? "LoL" : game === "tft" ? "TFT" : "Valorant"), value];
   });
   $("detail-ranks").replaceChildren(...rows);
@@ -430,25 +433,6 @@ $("save-pin").addEventListener("click", async () => {
   }
 });
 
-async function saveKey(key: string, done: string) {
-  try {
-    await api.setValorantKey(key);
-    (settingsForm.elements as any).valorant_key.value = "";
-    settingsDialog.close();
-    banner(done, "info");
-    await refresh();
-    const acc = selected();
-    if (key && acc && canLookUp(acc)) void refreshRanks(acc.id);
-  } catch (err) {
-    settingsDialog.close();
-    banner(errorMessage(err));
-  }
-}
-$("save-key").addEventListener("click", () => {
-  const key = String((settingsForm.elements as any).valorant_key.value).trim();
-  if (key) void saveKey(key, "Valorant key saved.");
-});
-$("remove-key").addEventListener("click", () => void saveKey("", "Valorant key removed."));
 
 // ---- lock ----
 $("unlock-form").addEventListener("submit", async (e) => {
@@ -486,6 +470,74 @@ events.onAccountsChanged(async () => {
 });
 events.onProgress((p) => showProgress(p.step, p.message));
 events.onLoggedOut(() => banner("You signed out of the Riot Client. Who's playing next?", "info"));
+
+// ---- Updates: update.json in the repo decides what is latest and what is still supported.
+let updateDismissed = false;
+let updating = false;
+
+function showUpdate(info: UpdateInfo) {
+  const required = info.available && info.mandatory;
+  $("must-update").classList.toggle("hidden", !required);
+  if (required) {
+    $("must-update-text").textContent =
+      info.message ?? `Version ${info.current} is no longer supported. Update to ${info.latest} to keep using SwitchDeck.`;
+  }
+  const optional = info.available && !info.mandatory && !updateDismissed;
+  $("update-bar").classList.toggle("hidden", !optional);
+  if (optional) {
+    $("update-text").textContent = `SwitchDeck ${info.latest} is available.` + (info.message ? ` ${info.message}` : "");
+  }
+}
+
+async function checkForUpdate(manual = false) {
+  try {
+    const info = await api.checkUpdate();
+    if (manual) updateDismissed = false;
+    showUpdate(info);
+    if (manual && !info.available) banner(`You're on the latest version (${info.current}).`, "info");
+  } catch (err) {
+    if (manual) banner(errorMessage(err)); // stay quiet when offline in the background
+  }
+}
+
+async function installUpdate() {
+  if (updating) return;
+  updating = true;
+  const buttons = [$<HTMLButtonElement>("update-now"), $<HTMLButtonElement>("must-update-btn"), $<HTMLButtonElement>("check-update")];
+  buttons.forEach((b) => (b.disabled = true));
+  const status = (t: string) => {
+    $("must-update-status").textContent = t;
+    $("update-text").textContent = t;
+  };
+  status("Downloading the update…");
+  try {
+    await api.installUpdate(); // restarts the app when it succeeds
+  } catch (err) {
+    status("");
+    banner(errorMessage(err));
+    void checkForUpdate();
+  } finally {
+    updating = false;
+    buttons.forEach((b) => (b.disabled = false));
+  }
+}
+
+events.onUpdateProgress(({ downloaded, total }) => {
+  const pct = total ? ` ${Math.min(100, Math.round((downloaded / total) * 100))}%` : "";
+  const t = `Downloading the update…${pct}`;
+  $("must-update-status").textContent = t;
+  $("update-text").textContent = t;
+});
+$("update-now").addEventListener("click", () => void installUpdate());
+$("must-update-btn").addEventListener("click", () => void installUpdate());
+$("update-later").addEventListener("click", () => {
+  updateDismissed = true;
+  $("update-bar").classList.add("hidden");
+});
+$("check-update").addEventListener("click", () => void checkForUpdate(true));
+void getVersion().then((v) => ($("app-version").textContent = v));
+void checkForUpdate();
+setInterval(() => void checkForUpdate(), 4 * 60 * 60_000);
 
 await refresh();
 showSession(await api.status());

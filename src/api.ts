@@ -90,13 +90,25 @@ export const api = {
   saveSettings: (s: { launchGameAfterLogin: boolean; showOnLogout: boolean; autostart: boolean; usageStats: boolean }) =>
     invoke<Settings>("update_settings", s),
   setPin: (current: string, newPin: string | null) => invoke<void>("set_pin", { current, newPin }),
+  checkUpdate: () => invoke<UpdateInfo>("check_update"),
+  installUpdate: () => invoke<void>("install_update"),
 };
+
+export interface UpdateInfo {
+  current: string;
+  latest: string;
+  available: boolean;
+  mandatory: boolean;
+  message: string | null;
+}
 
 export const events = {
   onAccountsChanged: (f: () => void) => listen("accounts://changed", () => f()),
   onSession: (f: (s: SessionStatus) => void) => listen<SessionStatus>("riot://session", (e) => f(e.payload)),
   onProgress: (f: (p: Progress) => void) => listen<Progress>("riot://progress", (e) => f(e.payload)),
   onLoggedOut: (f: () => void) => listen("riot://logged-out", () => f()),
+  onUpdateProgress: (f: (p: { downloaded: number; total: number | null }) => void) =>
+    listen<{ downloaded: number; total: number | null }>("update://progress", (e) => f(e.payload)),
 };
 
 export function errorMessage(e: unknown): string {

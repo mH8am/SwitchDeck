@@ -22,6 +22,16 @@
       </form>
     </main>
 
+    <div id="must-update" class="must-update hidden" role="alertdialog" aria-labelledby="must-update-title">
+      <div class="lock-card stack">
+        <div class="mark">SD</div>
+        <h2 id="must-update-title">Update required</h2>
+        <p id="must-update-text" class="muted"></p>
+        <button id="must-update-btn" class="primary big" type="button">Update now</button>
+        <small id="must-update-status" class="muted"></small>
+      </div>
+    </div>
+
     <div id="app" class="shell hidden">
       <nav class="rail" aria-label="Games">
         <div class="mark" title="SwitchDeck">SD</div>
@@ -30,6 +40,11 @@
       </nav>
 
       <section class="stage">
+        <div id="update-bar" class="update-bar hidden" role="status">
+          <span id="update-text"></span>
+          <button id="update-now" class="primary" type="button">Update now</button>
+          <button id="update-later" class="ghost" type="button">Later</button>
+        </div>
         <header class="topbar" data-tauri-drag-region>
           <div data-tauri-drag-region>
             <h1 id="heading" data-tauri-drag-region>Your accounts</h1>
@@ -128,21 +143,17 @@
         <label class="check"><input type="checkbox" name="show_on_logout" /> Open this app when I sign out of the Riot Client</label>
         <label class="check"><input type="checkbox" name="autostart" /> Start with my computer (in the tray)</label>
         <label class="check"><input type="checkbox" name="usage_stats" /> Send anonymous usage stats (install and app start, with OS and app version only)</label>
-        <fieldset class="stack">
-          <legend>Valorant ranks</legend>
-          <label>HenrikDev API key (free, from api.henrikdev.xyz)<input name="valorant_key" type="password" autocomplete="off" /></label>
-          <div class="row">
-            <button type="button" id="save-key" class="outline">Save key</button>
-            <button type="button" id="remove-key" class="ghost">Remove key</button>
-          </div>
-        </fieldset>
-        <small class="muted">Rank lookups send each account's Riot ID and region to op.gg (LoL, TFT) and api.henrikdev.xyz (Valorant). Passwords and usernames are never sent.</small>
+        <small class="muted">Rank lookups send each account's Riot ID and region to op.gg. Passwords and usernames are never sent.</small>
         <fieldset class="stack">
           <legend>PIN lock</legend>
           <label id="current-pin-row">Current PIN<input name="current_pin" type="password" autocomplete="off" /></label>
           <label>New PIN (empty = no PIN)<input name="new_pin" type="password" autocomplete="off" /></label>
           <button type="button" id="save-pin" class="outline">Update PIN</button>
         </fieldset>
+        <div class="row version-row">
+          <small class="muted">Version <span id="app-version"></span></small>
+          <button type="button" id="check-update" class="outline">Check for updates</button>
+        </div>
         <small class="credit">Developed by <strong>mH8am</strong></small>
         <small class="muted">SwitchDeck is an independent tool. It is not made or endorsed by Riot Games.</small>
         <div class="row end">
