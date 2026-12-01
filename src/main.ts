@@ -37,9 +37,26 @@ let selectedId: string | null = localStorage.getItem("selected");
 let busy = false;
 let editingId: string | null = null;
 
+let bannerTimer: number | undefined;
+const BANNER_MS = { info: 4000, error: 9000 };
+const FADE_MS = 400;
+
 function banner(text: string | null, kind: "error" | "info" = "error") {
-  $("banner").className = `toast ${kind}` + (text ? "" : " hidden");
+  const box = $("banner");
+  clearTimeout(bannerTimer);
+  box.className = `toast ${kind}` + (text ? "" : " hidden");
   $("banner-text").textContent = text ?? "";
+  if (text) scheduleBannerFade(kind);
+}
+
+// Fade the toast out after a few seconds; hovering over it keeps it on screen.
+function scheduleBannerFade(kind: "error" | "info", delay = BANNER_MS[kind]) {
+  const box = $("banner");
+  bannerTimer = window.setTimeout(() => {
+    if (box.matches(":hover")) return scheduleBannerFade(kind, 2000);
+    box.classList.add("leaving");
+    bannerTimer = window.setTimeout(() => banner(null), FADE_MS);
+  }, delay);
 }
 $("banner-close").addEventListener("click", () => banner(null));
 
