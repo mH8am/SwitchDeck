@@ -44,6 +44,12 @@ The decay countdown is an estimate between readings. TFT and Valorant decay are 
 - Riot does not support third-party sign-in tools, and sharing accounts may break its Terms of Service. Use at your own risk.
 - A Riot update can break sign-in. Captcha and 2FA are never automated.
 
+## Code signing policy
+Windows installers are built by GitHub Actions from the public source in this repository and are not built or signed on anyone's personal computer. Only releases built from a version tag by the workflow in `.github/workflows/release.yml` are submitted for signing.
+
+- Author, reviewer and approver: the repository owner, [mH8am](https://github.com/mH8am).
+- Privacy: SwitchDeck has no telemetry. See *Privacy and risks* above for the only network requests it makes.
+
 ## Build from source
 Requires [Node.js](https://nodejs.org) 20+ and [Rust](https://rustup.rs). On Windows also install the Microsoft C++ Build Tools.
 ```bash
