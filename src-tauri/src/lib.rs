@@ -16,10 +16,11 @@ use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent}
 use tauri::{Manager, WindowEvent};
 use tauri_plugin_aptabase::EventTracker;
 
-/// Aptabase app key (public, not a secret). Set at build time; empty turns tracking off.
+/// Aptabase app key. It is public by design (it ships inside every copy of the app), not a secret.
+/// A build can override it with the APTABASE_APP_KEY environment variable; an empty value turns tracking off.
 const APTABASE_APP_KEY: &str = match option_env!("APTABASE_APP_KEY") {
     Some(k) => k,
-    None => "",
+    None => "A-EU-3498563911",
 };
 
 pub fn run() {
