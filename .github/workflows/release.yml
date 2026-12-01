@@ -42,8 +42,8 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
-          # Branch pushes only build; tags publish to the draft release.
-          tagName: ${{ startsWith(github.ref, 'refs/tags/') && 'v__VERSION__' || '' }}
+          # Every push (branch or tag) creates or updates the draft release for the current version.
+          tagName: v__VERSION__
           releaseName: SwitchDeck v__VERSION__
           releaseBody: "macOS: .dmg. Windows: -setup.exe or .msi. See the README for first-run steps (the builds are not notarized or code-signed)."
           releaseDraft: true
