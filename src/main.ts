@@ -482,3 +482,10 @@ if (/windows/i.test(navigator.userAgent)) {
   document.getElementById("win-max")?.addEventListener("click", () => void win.toggleMaximize());
   document.getElementById("win-close")?.addEventListener("click", () => void win.close());
 }
+
+// Show the shortcut that matches the OS: ⌘ on macOS, Ctrl elsewhere (the key handler accepts both).
+{
+  const mod = /Mac|iPhone|iPad/i.test(navigator.userAgent) ? "⌘" : "Ctrl+";
+  const search = document.getElementById("search") as HTMLInputElement | null;
+  if (search) search.placeholder = `Search  ${mod}F`;
+}
