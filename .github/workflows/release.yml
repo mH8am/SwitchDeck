@@ -2,6 +2,7 @@ name: Release
 
 on:
   push:
+    branches: [main]
     tags: ["v*"]
   workflow_dispatch:
 
@@ -37,11 +38,18 @@ jobs:
       - run: npm run build
       - run: cargo test --manifest-path src-tauri/Cargo.toml
       - uses: tauri-apps/tauri-action@v0
+        id: tauri
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
-          tagName: v__VERSION__
+          # Branch pushes only build; tags publish to the draft release.
+          tagName: ${{ startsWith(github.ref, 'refs/tags/') && 'v__VERSION__' || '' }}
           releaseName: SwitchDeck v__VERSION__
           releaseBody: "macOS: .dmg. Windows: -setup.exe or .msi. See the README for first-run steps (the builds are not notarized or code-signed)."
           releaseDraft: true
           args: ${{ matrix.args }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SwitchDeck-${{ matrix.os }}
+          path: ${{ join(fromJSON(steps.tauri.outputs.artifactPaths), '\n') }}
+          if-no-files-found: error
