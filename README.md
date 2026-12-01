@@ -39,7 +39,8 @@ The Riot ID and region fill in after the first sign-in. For Valorant ranks, add 
 The decay countdown is an estimate between readings. TFT and Valorant decay are not tracked.
 
 ## Privacy and risks
-- No telemetry and no server of our own. Rank lookups send the Riot ID and region to op.gg and api.henrikdev.xyz. Passwords and usernames are never sent there.
+- No server of our own. Rank lookups send the Riot ID and region to op.gg and api.henrikdev.xyz. Passwords and usernames are never sent there.
+- Anonymous usage stats: when you install SwitchDeck and each time it starts, it sends an event to [Aptabase](https://aptabase.com) (privacy-first analytics, EU-hosted). The event holds only the OS and its version, the app version, the language setting and a random ID that changes every session. Aptabase does not store IP addresses. Usernames, passwords, Riot IDs, regions, ranks and your accounts are never sent. Turn it off in **Settings → Send anonymous usage stats**.
 - To sign in, the app opens the Riot Client's login page with a debugging connection on `127.0.0.1` and fills the form. While it is open, another program on your computer could connect to it. It is closed after success, error, Cancel or Quit.
 - Riot does not support third-party sign-in tools, and sharing accounts may break its Terms of Service. Use at your own risk.
 - A Riot update can break sign-in. Captcha and 2FA are never automated.
@@ -49,7 +50,7 @@ Windows installers are built by GitHub Actions from the public source in this re
 
 - Free code signing is provided by [SignPath.io](https://signpath.io), with a certificate from the [SignPath Foundation](https://signpath.org).
 - Author, reviewer and approver: the repository owner, [mH8am](https://github.com/mH8am).
-- Privacy: SwitchDeck has no telemetry. See *Privacy and risks* above for the only network requests it makes.
+- Privacy: SwitchDeck sends only anonymous, opt-out usage stats (install and app start). See *Privacy and risks* above for every network request it makes.
 
 ## Build from source
 Requires [Node.js](https://nodejs.org) 20+ and [Rust](https://rustup.rs). On Windows also install the Microsoft C++ Build Tools.

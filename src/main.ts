@@ -394,6 +394,7 @@ $("open-settings").addEventListener("click", () => {
   f.launch_game_after_login.checked = snapshot.settings.launch_game_after_login;
   f.show_on_logout.checked = snapshot.settings.show_on_logout;
   f.autostart.checked = snapshot.autostart;
+  f.usage_stats.checked = snapshot.settings.usage_stats;
   $("current-pin-row").classList.toggle("hidden", !snapshot.settings.has_pin);
   settingsDialog.showModal();
 });
@@ -406,6 +407,7 @@ settingsForm.addEventListener("submit", async (e) => {
       launchGameAfterLogin: f.launch_game_after_login.checked,
       showOnLogout: f.show_on_logout.checked,
       autostart: f.autostart.checked,
+      usageStats: f.usage_stats.checked,
     });
     settingsDialog.close();
     await refresh();

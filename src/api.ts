@@ -46,6 +46,7 @@ export interface Settings {
   show_on_logout: boolean;
   has_pin: boolean;
   has_valorant_key: boolean;
+  usage_stats: boolean;
 }
 
 export interface Snapshot {
@@ -86,7 +87,7 @@ export const api = {
   setValorantKey: (key: string) => invoke<void>("set_valorant_key", { key }),
   cancel: () => invoke<void>("cancel_switch"),
   status: () => invoke<SessionStatus>("riot_status"),
-  saveSettings: (s: { launchGameAfterLogin: boolean; showOnLogout: boolean; autostart: boolean }) =>
+  saveSettings: (s: { launchGameAfterLogin: boolean; showOnLogout: boolean; autostart: boolean; usageStats: boolean }) =>
     invoke<Settings>("update_settings", s),
   setPin: (current: string, newPin: string | null) => invoke<void>("set_pin", { current, newPin }),
 };

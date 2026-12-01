@@ -189,6 +189,7 @@ pub fn update_settings(
     launch_game_after_login: bool,
     show_on_logout: bool,
     autostart: bool,
+    usage_stats: bool,
     app: AppHandle,
     state: State<'_, AppState>,
 ) -> AppResult<PublicSettings> {
@@ -196,6 +197,7 @@ pub fn update_settings(
     let mut s = state.settings.lock().unwrap();
     s.launch_game_after_login = launch_game_after_login;
     s.show_on_logout = show_on_logout;
+    s.usage_stats = usage_stats;
     s.save(&state.data_dir)?;
     let al = app.autolaunch();
     let _ = if autostart { al.enable() } else { al.disable() };

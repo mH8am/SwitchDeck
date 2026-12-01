@@ -17,11 +17,28 @@ pub struct Settings {
     pub has_valorant_key: bool,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub pin_hash: Option<String>,
+    /// Send anonymous usage stats (install and app start, with OS and app version).
+    #[serde(default = "yes")]
+    pub usage_stats: bool,
+    /// The one-time `install` event has been sent.
+    #[serde(default)]
+    pub install_reported: bool,
+}
+
+fn yes() -> bool {
+    true
 }
 
 impl Default for Settings {
     fn default() -> Self {
-        Self { launch_game_after_login: true, show_on_logout: true, has_valorant_key: false, pin_hash: None }
+        Self {
+            launch_game_after_login: true,
+            show_on_logout: true,
+            has_valorant_key: false,
+            pin_hash: None,
+            usage_stats: true,
+            install_reported: false,
+        }
     }
 }
 
@@ -32,6 +49,7 @@ pub struct PublicSettings {
     pub show_on_logout: bool,
     pub has_pin: bool,
     pub has_valorant_key: bool,
+    pub usage_stats: bool,
 }
 
 impl Settings {
@@ -58,6 +76,7 @@ impl Settings {
             show_on_logout: self.show_on_logout,
             has_pin: self.pin_hash.is_some(),
             has_valorant_key: self.has_valorant_key,
+            usage_stats: self.usage_stats,
         }
     }
 

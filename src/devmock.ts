@@ -13,7 +13,7 @@ export function install() {
   mockIPC(
     (cmd) => {
       if (cmd === "get_state")
-        return { accounts, settings: { launch_game_after_login: true, show_on_logout: true, has_pin: false, has_valorant_key: false }, autostart: false, locked: false, platform: "macos" };
+        return { accounts, settings: { launch_game_after_login: true, show_on_logout: true, has_pin: false, has_valorant_key: false, usage_stats: true }, autostart: false, locked: false, platform: "macos" };
       if (cmd === "riot_status") return { client_running: true, signed_in: true, username: "sample_lol", riot_id: "Sample#EUW" };
       if (cmd === "refresh_ranks") return new Promise(() => {});
       if (cmd === "switch_account") return new Promise(() => {});

@@ -14,6 +14,13 @@ use std::sync::Mutex;
 use tauri::menu::{Menu, MenuItem};
 use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent};
 use tauri::{Manager, WindowEvent};
+use tauri_plugin_aptabase::EventTracker;
+
+/// Aptabase app key (public, not a secret). Set at build time; empty turns tracking off.
+const APTABASE_APP_KEY: &str = match option_env!("APTABASE_APP_KEY") {
+    Some(k) => k,
+    None => "",
+};
 
 pub fn run() {
     tauri::Builder::default()
@@ -23,6 +30,7 @@ pub fn run() {
             Some(vec!["--minimized"]),
         ))
         .plugin(tauri_plugin_notification::init())
+        .plugin(tauri_plugin_aptabase::Builder::new(APTABASE_APP_KEY).build())
         .setup(|app| {
             riot::process::kill_debug_windows(); // left over from a crash
             let data_dir = app.path().app_data_dir()?;
@@ -31,7 +39,15 @@ pub fn run() {
                 let _ = vault::migrate_legacy(&data_dir, &old_dir, &vault::OsKeyring::legacy(), &vault::OsKeyring::current());
             }
             let vault = vault::Vault::open(&data_dir, Box::new(vault::OsKeyring::current()))?;
-            let settings = settings::Settings::load(&data_dir);
+            let mut settings = settings::Settings::load(&data_dir);
+            // Anonymous usage stats: never blocks startup, never sends account data.
+            if settings.usage_stats && !APTABASE_APP_KEY.is_empty() {
+                if !settings.install_reported && app.track_event("install", None).is_ok() {
+                    settings.install_reported = true;
+                    let _ = settings.save(&data_dir);
+                }
+                let _ = app.track_event("app_started", None);
+            }
             let unlocked = settings.pin_hash.is_none();
             app.manage(AppState {
                 vault,

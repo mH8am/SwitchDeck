@@ -41,6 +41,8 @@ jobs:
         id: tauri
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # Public Aptabase app key (repository variable); empty means no usage stats.
+          APTABASE_APP_KEY: ${{ vars.APTABASE_APP_KEY }}
         with:
           # Every push (branch or tag) creates or updates the draft release for the current version.
           tagName: v__VERSION__
