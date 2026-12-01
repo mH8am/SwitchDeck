@@ -47,6 +47,7 @@ jobs:
           releaseName: SwitchDeck v__VERSION__
           releaseBody: "macOS: .dmg. Windows: -setup.exe or .msi. See the README for first-run steps (the builds are not notarized or code-signed)."
           releaseDraft: true
+          prerelease: true
           args: ${{ matrix.args }}
       - uses: actions/upload-artifact@v4
         with:
