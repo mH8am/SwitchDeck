@@ -65,6 +65,12 @@ pub fn run() {
                 })
                 .build(app)?;
 
+            // Windows: drop the native frame; the web UI draws its own title bar.
+            #[cfg(target_os = "windows")]
+            if let Some(w) = app.get_webview_window("main") {
+                let _ = w.set_decorations(false);
+            }
+
             if std::env::args().any(|a| a == "--minimized") {
                 if let Some(w) = app.get_webview_window("main") {
                     let _ = w.hide();

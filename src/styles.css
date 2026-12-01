@@ -10,8 +10,8 @@
   --accent: #ff4655;
   --accent-dark: #d92c3b;
   --ok: #3ecf8e;
-  --display: "DIN Condensed", "Bahnschrift", "Oswald", "Arial Narrow", system-ui, sans-serif;
-  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  --display: "DIN Condensed", "Barlow Condensed", "Arial Narrow", sans-serif;
+  font-family: -apple-system, BlinkMacSystemFont, "Inter", system-ui, sans-serif;
   font-size: 14px;
 }
 * { box-sizing: border-box; }
@@ -131,3 +131,17 @@ dialog::backdrop { background: #000b; }
 .ranks dd { margin: 0; text-align: right; }
 .updated { display: grid; gap: 2px; line-height: 1.4; }
 #settings-dialog { max-height: 92vh; }
+
+/* Windows: custom title bar controls replace the native frame */
+.winctl { display: none; position: fixed; top: 0; right: 0; z-index: 50; height: 32px; }
+body.win .winctl { display: flex; }
+.winctl button { width: 46px; height: 32px; padding: 0; border: 0; border-radius: 0; background: transparent; color: var(--muted); display: grid; place-items: center; }
+.winctl button:hover:not(:disabled) { background: #ffffff14; color: var(--text); border: 0; }
+.winctl button.close:hover:not(:disabled) { background: #e81123; color: #fff; }
+.winctl svg { width: 10px; height: 10px; stroke: currentColor; fill: none; stroke-width: 1; }
+body.win .stage { padding-top: 36px; }
+body.win .rail { padding-top: 24px; }
+body.win .panel { padding-top: 40px; }
+body.win .lock { position: relative; }
+.drag { display: none; }
+body.win .drag { display: block; position: fixed; top: 0; left: 0; right: 138px; height: 32px; z-index: 40; }

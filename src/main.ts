@@ -1,3 +1,10 @@
+import "@fontsource/inter/400.css";
+import "@fontsource/inter/500.css";
+import "@fontsource/inter/600.css";
+import "@fontsource/barlow-condensed/500.css";
+import "@fontsource/barlow-condensed/600.css";
+import "@fontsource/barlow-condensed/700.css";
+import { getCurrentWindow } from "@tauri-apps/api/window";
 import { ago, banLines, canLookUp, decayLines, decayNote, rankOf, rankText, ranksAreStale } from "./insights";
 import { api, events, errorMessage, type Account, type AccountInput, type Game, type SessionStatus, type Snapshot } from "./api";
 
@@ -465,3 +472,13 @@ await refresh();
 showSession(await api.status());
 void refreshStaleRanks();
 setInterval(() => void refreshStaleRanks(), 5 * 60_000);
+
+
+// Windows draws no native frame (see lib.rs); wire up our own title bar buttons.
+if (/windows/i.test(navigator.userAgent)) {
+  document.body.classList.add("win");
+  const win = getCurrentWindow();
+  document.getElementById("win-min")?.addEventListener("click", () => void win.minimize());
+  document.getElementById("win-max")?.addEventListener("click", () => void win.toggleMaximize());
+  document.getElementById("win-close")?.addEventListener("click", () => void win.close());
+}

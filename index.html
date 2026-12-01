@@ -7,6 +7,12 @@
     <link rel="stylesheet" href="/src/styles.css" />
   </head>
   <body>
+    <div class="drag" data-tauri-drag-region></div>
+    <div class="winctl">
+      <button id="win-min" type="button" aria-label="Minimize"><svg viewBox="0 0 10 10"><path d="M0 5.5h10"/></svg></button>
+      <button id="win-max" type="button" aria-label="Maximize"><svg viewBox="0 0 10 10"><rect x="0.5" y="0.5" width="9" height="9"/></svg></button>
+      <button id="win-close" type="button" aria-label="Close" class="close"><svg viewBox="0 0 10 10"><path d="M0 0l10 10M10 0L0 10"/></svg></button>
+    </div>
     <main id="lock" class="lock hidden">
       <form id="unlock-form" class="lock-card stack">
         <div class="mark">SD</div>
@@ -24,10 +30,10 @@
       </nav>
 
       <section class="stage">
-        <header class="topbar">
-          <div>
-            <h1 id="heading">Your accounts</h1>
-            <div id="session" class="session">Checking Riot Client…</div>
+        <header class="topbar" data-tauri-drag-region>
+          <div data-tauri-drag-region>
+            <h1 id="heading" data-tauri-drag-region>Your accounts</h1>
+            <div id="session" class="session" data-tauri-drag-region>Checking Riot Client…</div>
           </div>
           <input id="search" type="search" placeholder="Search  ⌘F" autocomplete="off" />
           <button id="add" class="outline" type="button">+ Add account</button>
