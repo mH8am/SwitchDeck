@@ -47,6 +47,7 @@ The decay countdown is an estimate between readings. TFT and Valorant decay are 
 ## Code signing policy
 Windows installers are built by GitHub Actions from the public source in this repository and are not built or signed on anyone's personal computer. Only releases built from a version tag by the workflow in `.github/workflows/release.yml` are submitted for signing.
 
+- Free code signing is provided by [SignPath.io](https://signpath.io), with a certificate from the [SignPath Foundation](https://signpath.org).
 - Author, reviewer and approver: the repository owner, [mH8am](https://github.com/mH8am).
 - Privacy: SwitchDeck has no telemetry. See *Privacy and risks* above for the only network requests it makes.
 
