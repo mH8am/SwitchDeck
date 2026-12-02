@@ -23,6 +23,9 @@ pub struct Settings {
     /// The one-time `install` event has been sent.
     #[serde(default)]
     pub install_reported: bool,
+    /// The app version that last ran, to tell an update from a plain start.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub last_version: Option<String>,
     /// Lock the app after this many idle minutes (0 = never). Only with a PIN.
     #[serde(default = "default_auto_lock")]
     pub auto_lock_minutes: u32,
@@ -55,6 +58,7 @@ impl Default for Settings {
             pin_hash: None,
             usage_stats: true,
             install_reported: false,
+            last_version: None,
             auto_lock_minutes: default_auto_lock(),
             pin_failures: 0,
             pin_locked_until: 0,
