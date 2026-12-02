@@ -77,7 +77,7 @@ Installer: `npm run tauri build` (output in `src-tauri/target/release/bundle`).
 Tests: `cd src-tauri && cargo test`, and for the interface `npx vite --port 1420` then `npm run test:ui` (runs it in every language against sample data). Tests marked `ignored` talk to a real Riot Client or real rank services.
 
 ## Publish a release
-Every push to `main` builds macOS and Windows installers into a draft prerelease for the version in `package.json`. Bump the version (in `package.json`, `src-tauri/tauri.conf.json` and `src-tauri/Cargo.toml`) before pushing changes you want to ship, so a published release is never rebuilt.
+Every push to `main` builds macOS and Windows installers into a draft prerelease for the version in `package.json`. Bump the version (in `package.json`, `src-tauri/tauri.conf.json` and `src-tauri/Cargo.toml`) before pushing changes you want to ship, so a published release is never rebuilt. Publishing the draft starts no build.
 
 ## Updates
 SwitchDeck checks [`update.json`](update.json) on start and every 4 hours:

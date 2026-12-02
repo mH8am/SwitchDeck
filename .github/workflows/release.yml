@@ -3,9 +3,10 @@ name: Release
 on:
   push:
     branches: [main]
-    # Editing update.json or docs only changes what users are told; no new build needed.
-    paths-ignore: ["update.json", "**.md", "docs/**"]
-    tags: ["v*"]
+    # Editing update.json, docs or workflows only changes what users are told; no new build needed.
+    paths-ignore: ["update.json", "**.md", "docs/**", ".github/workflows/**"]
+  # No tag trigger on purpose: publishing a draft creates a tag, and a second build then raced
+  # with the first one over the same release files (and could replace good files with bad ones).
   workflow_dispatch:
 
 permissions:
@@ -15,6 +16,8 @@ jobs:
   build:
     strategy:
       fail-fast: false
+      # One OS at a time: both jobs edit the same release (latest.json), and parallel uploads clash.
+      max-parallel: 1
       matrix:
         include:
           - os: macos-latest
