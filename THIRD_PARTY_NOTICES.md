@@ -26,3 +26,12 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
+
+## Game logos
+
+The small game icons in the sidebar (`src/icons/`) are the logos of VALORANT, League of Legends,
+Teamfight Tactics and Legends of Runeterra, taken from the
+[League of Legends Wiki logo category](https://wiki.leagueoflegends.com/en-us/Category:Logos).
+They are trademarks and artwork of Riot Games, Inc., used only to show which game an account or filter
+belongs to. They are not covered by this project's MIT license. SwitchDeck is not made, endorsed or
+supported by Riot Games.

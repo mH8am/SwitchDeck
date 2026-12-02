@@ -173,3 +173,10 @@ button.link:hover:not(:disabled) { color: var(--text); }
 .error-text { color: var(--accent); min-height: 1em; }
 #unlock-wait { min-height: 1em; }
 .update-bar > button { white-space: nowrap; flex-shrink: 0; }
+
+/* Game logos in the sidebar: one shape, painted with the button's own colour
+   (muted, brighter on hover, full when selected), like the other sidebar icons. */
+.glyph-mask { display: block; width: 28px; height: 28px; background-color: currentColor; -webkit-mask: var(--icon) center / contain no-repeat; mask: var(--icon) center / contain no-repeat; transition: transform 0.15s; }
+.rail-btn[aria-pressed="true"] .glyph-mask { transform: scale(1.06); }
+.grid-glyph { display: grid; place-items: center; height: 28px; }
+.grid-glyph svg { width: 24px; height: 24px; fill: currentColor; }
