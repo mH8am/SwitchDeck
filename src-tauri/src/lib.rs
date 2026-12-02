@@ -41,13 +41,19 @@ pub fn run() {
             let mut settings = settings::Settings::load(&data_dir);
             // Anonymous usage stats: never blocks startup, never sends account data.
             stats::set_enabled(settings.usage_stats);
+            let current = app.package_info().version.to_string();
+            let changed = settings.last_version.as_deref() != Some(current.as_str()) || !settings.install_reported;
             if stats::enabled() {
-                if !settings.install_reported {
-                    stats::track(app.handle(), "install", None);
-                    settings.install_reported = true;
-                    let _ = settings.save(&data_dir);
+                if let Some((name, props)) = stats::lifecycle_event(settings.install_reported, settings.last_version.as_deref(), &current) {
+                    stats::track(app.handle(), name, props);
                 }
                 stats::track(app.handle(), "app_started", None);
+                settings.install_reported = true;
+            }
+            // Remember the version even with stats off, so turning stats on later isn't mistaken for an update.
+            if changed {
+                settings.last_version = Some(current);
+                let _ = settings.save(&data_dir);
             }
             let unlocked = settings.pin_hash.is_none();
             app.manage(AppState {

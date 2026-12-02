@@ -46,6 +46,7 @@ The decay countdown is an estimate between readings. TFT decay is not tracked.
 - No server of our own. Rank lookups send the Riot ID and region to op.gg. Passwords and usernames are never sent there.
 - Anonymous usage stats, sent to [Aptabase](https://aptabase.com) (privacy-first analytics, EU-hosted):
   - when SwitchDeck is installed and each time it starts;
+  - when it has been updated, with the old and new version number;
   - when an account is added (no details);
   - whether a switch worked, and if not, the error type only (for example "wrong password" or "timeout");
   - if the app crashes, the place in the code and the error message, cut to 200 characters.
