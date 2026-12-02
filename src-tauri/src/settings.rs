@@ -23,7 +23,24 @@ pub struct Settings {
     /// The one-time `install` event has been sent.
     #[serde(default)]
     pub install_reported: bool,
+    /// Lock the app after this many idle minutes (0 = never). Only with a PIN.
+    #[serde(default = "default_auto_lock")]
+    pub auto_lock_minutes: u32,
+    /// Wrong PINs in a row, and until when (ms) unlocking is refused. Kept on disk so
+    /// restarting the app doesn't reset the wait.
+    #[serde(default)]
+    pub pin_failures: u32,
+    #[serde(default)]
+    pub pin_locked_until: u64,
 }
+
+fn default_auto_lock() -> u32 {
+    15
+}
+
+/// Wrong PINs allowed before the first wait.
+pub const FREE_PIN_TRIES: u32 = 5;
+const PIN_WAITS_SECS: [u64; 4] = [30, 60, 300, 900];
 
 fn yes() -> bool {
     true
@@ -38,6 +55,9 @@ impl Default for Settings {
             pin_hash: None,
             usage_stats: true,
             install_reported: false,
+            auto_lock_minutes: default_auto_lock(),
+            pin_failures: 0,
+            pin_locked_until: 0,
         }
     }
 }
@@ -50,6 +70,7 @@ pub struct PublicSettings {
     pub has_pin: bool,
     pub has_valorant_key: bool,
     pub usage_stats: bool,
+    pub auto_lock_minutes: u32,
 }
 
 impl Settings {
@@ -77,6 +98,7 @@ impl Settings {
             has_pin: self.pin_hash.is_some(),
             has_valorant_key: self.has_valorant_key,
             usage_stats: self.usage_stats,
+            auto_lock_minutes: self.auto_lock_minutes,
         }
     }
 
@@ -96,6 +118,36 @@ impl Settings {
         Ok(())
     }
 
+    /// Seconds left before another PIN may be tried (0 = may try now).
+    pub fn pin_wait_secs(&self, now_ms: u64) -> u64 {
+        self.pin_locked_until.saturating_sub(now_ms).div_ceil(1000)
+    }
+
+    /// Checks a PIN with the wrong-PIN limiter. Callers must save afterwards.
+    pub fn check_pin(&mut self, pin: &str, now_ms: u64) -> AppResult<()> {
+        let wait = self.pin_wait_secs(now_ms);
+        if wait > 0 {
+            return Err(AppError::PinLocked(wait));
+        }
+        if self.verify_pin(pin) {
+            self.clear_pin_failures();
+            return Ok(());
+        }
+        self.pin_failures += 1;
+        if self.pin_failures >= FREE_PIN_TRIES {
+            let step = (self.pin_failures - FREE_PIN_TRIES) as usize;
+            let secs = PIN_WAITS_SECS[step.min(PIN_WAITS_SECS.len() - 1)];
+            self.pin_locked_until = now_ms + secs * 1000;
+            return Err(AppError::PinLocked(secs));
+        }
+        Err(AppError::WrongPin)
+    }
+
+    pub fn clear_pin_failures(&mut self) {
+        self.pin_failures = 0;
+        self.pin_locked_until = 0;
+    }
+
     pub fn verify_pin(&self, pin: &str) -> bool {
         match &self.pin_hash {
             None => true,
@@ -109,6 +161,21 @@ impl Settings {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn wrong_pins_wait_longer_each_time() {
+        let mut s = Settings::default();
+        s.set_pin(Some("1234")).unwrap();
+        for _ in 0..FREE_PIN_TRIES - 1 {
+            assert!(matches!(s.check_pin("0000", 0), Err(AppError::WrongPin)));
+        }
+        assert!(matches!(s.check_pin("0000", 0), Err(AppError::PinLocked(30))));
+        // Even the right PIN waits.
+        assert!(matches!(s.check_pin("1234", 10_000), Err(AppError::PinLocked(20))));
+        assert!(matches!(s.check_pin("0000", 30_000), Err(AppError::PinLocked(60))));
+        assert!(s.check_pin("1234", 90_000).is_ok());
+        assert_eq!(s.pin_failures, 0);
+    }
 
     #[test]
     fn pin_roundtrip() {

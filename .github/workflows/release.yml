@@ -50,7 +50,13 @@ jobs:
           # Every push (branch or tag) creates or updates the draft release for the current version.
           tagName: v__VERSION__
           releaseName: SwitchDeck v__VERSION__
-          releaseBody: "macOS: .dmg. Windows: -setup.exe or .msi. See the README for first-run steps (the builds are not notarized or code-signed)."
+          # Edit "What's new" before publishing: the app shows it in the update bar.
+          releaseBody: |
+            ## What's new
+            -
+
+            ---
+            macOS: .dmg. Windows: -setup.exe or .msi. See the README for first-run steps (the builds are not notarized or code-signed).
           releaseDraft: true
           prerelease: true
           args: ${{ matrix.args }}

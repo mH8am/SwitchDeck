@@ -44,6 +44,9 @@ pub struct Account {
     pub riot_id: Option<String>,
     #[serde(default)]
     pub region: Option<String>,
+    /// Free text from the user ("smurf, ranked only").
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub notes: Option<String>,
     #[serde(default)]
     pub info: AccountInfo,
 }
@@ -59,6 +62,8 @@ pub struct AccountInfo {
     pub decay: Option<Decay>,
     /// When bans were last read from the Riot Client.
     pub checked_at: Option<u64>,
+    /// Last successful switch to this account (ms since epoch).
+    pub last_played: Option<u64>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
@@ -84,6 +89,13 @@ pub struct Decay {
     pub read_at: u64,
 }
 
+/// One account inside an encrypted backup file.
+#[derive(Serialize, Deserialize)]
+pub struct BackupEntry {
+    pub account: Account,
+    pub password: String,
+}
+
 #[derive(Debug, Clone, Deserialize)]
 pub struct AccountInput {
     pub label: String,
@@ -96,6 +108,8 @@ pub struct AccountInput {
     pub riot_id: Option<String>,
     #[serde(default)]
     pub region: Option<String>,
+    #[serde(default)]
+    pub notes: Option<String>,
 }
 
 fn clean(v: Option<String>) -> Option<String> {
@@ -208,6 +222,7 @@ impl Vault {
             color: input.color,
             riot_id: clean(input.riot_id),
             region: clean(input.region),
+            notes: clean(input.notes),
             info: AccountInfo::default(),
         };
         self.secrets.set(&account.id, &password)?;
@@ -237,6 +252,7 @@ impl Vault {
         acc.username = input.username.trim().to_string();
         acc.default_game = input.default_game;
         acc.color = input.color;
+        acc.notes = clean(input.notes);
         let updated = acc.clone();
         if let Some(p) = input.password.filter(|p| !p.is_empty()) {
             let p = Zeroizing::new(p);
@@ -278,6 +294,49 @@ impl Vault {
         self.secrets.delete(id)
     }
 
+    /// Every account with its password, for an encrypted backup.
+    pub fn export_entries(&self) -> AppResult<Vec<BackupEntry>> {
+        self.list()
+            .into_iter()
+            .map(|account| {
+                let password = self.secrets.get(&account.id)?;
+                Ok(BackupEntry { account, password: password.to_string() })
+            })
+            .collect()
+    }
+
+    /// Adds backed-up accounts. One whose username is already saved is skipped.
+    /// Returns (added, skipped).
+    pub fn import_entries(&self, entries: Vec<BackupEntry>) -> AppResult<(usize, usize)> {
+        let (mut added, mut skipped) = (0, 0);
+        for e in entries {
+            let exists = self.list().iter().any(|a| a.username.eq_ignore_ascii_case(&e.account.username));
+            if exists || e.password.is_empty() {
+                skipped += 1;
+                continue;
+            }
+            let a = e.account;
+            let password = Zeroizing::new(e.password);
+            let new = self.add(AccountInput {
+                label: a.label,
+                username: a.username,
+                password: Some(password.to_string()),
+                default_game: a.default_game,
+                color: a.color,
+                riot_id: a.riot_id,
+                region: a.region,
+                notes: a.notes,
+            })?;
+            let info = a.info;
+            self.modify(&new.id, |n| {
+                n.info = info;
+                true
+            })?;
+            added += 1;
+        }
+        Ok((added, skipped))
+    }
+
     pub fn reorder(&self, ids: &[String]) -> AppResult<()> {
         let mut accounts = self.accounts.lock().unwrap();
         accounts.sort_by_key(|a| ids.iter().position(|i| *i == a.id).unwrap_or(usize::MAX));
@@ -315,6 +374,7 @@ pub mod tests {
             color: None,
             riot_id: Some("A#1".into()),
             region: Some("euw".into()),
+            notes: None,
         }
     }
 
@@ -380,6 +440,24 @@ pub mod tests {
         migrate_legacy(new_dir.path(), old_dir.path(), &old, &new).unwrap();
         let v = Vault::open(new_dir.path(), Box::new(MemStore::default())).unwrap();
         assert_eq!(v.list().len(), 1, "existing accounts are never overwritten");
+    }
+
+    #[test]
+    fn backup_entries_roundtrip_and_skip_duplicates() {
+        let (d1, d2) = (tempfile::tempdir().unwrap(), tempfile::tempdir().unwrap());
+        let v1 = Vault::open(d1.path(), Box::new(MemStore::default())).unwrap();
+        let mut i = input("a", Some("pw1"));
+        i.notes = Some("  smurf  ".into());
+        v1.add(i).unwrap();
+        v1.add(input("b", Some("pw2"))).unwrap();
+        let entries = v1.export_entries().unwrap();
+
+        let v2 = Vault::open(d2.path(), Box::new(MemStore::default())).unwrap();
+        v2.add(input("b", Some("other"))).unwrap();
+        assert_eq!(v2.import_entries(entries).unwrap(), (1, 1));
+        let a = v2.list().into_iter().find(|a| a.label == "a").unwrap();
+        assert_eq!(a.notes.as_deref(), Some("smurf"));
+        assert_eq!(&*v2.password(&a.id).unwrap(), "pw1");
     }
 
     #[test]

@@ -32,6 +32,13 @@ pub async fn current_status() -> SessionStatus {
     s
 }
 
+static LAST_USERNAME: std::sync::Mutex<Option<String>> = std::sync::Mutex::new(None);
+
+/// Who the Riot Client was signed in as at the last poll.
+pub fn last_username() -> Option<String> {
+    LAST_USERNAME.lock().unwrap().clone()
+}
+
 pub fn show_main(app: &AppHandle) {
     if let Some(w) = app.get_webview_window("main") {
         let _ = w.unminimize();
@@ -64,7 +71,12 @@ pub fn spawn(app: AppHandle) {
                         .body("Pick an account to sign in with.")
                         .show();
                 }
+                let user_changed = last.as_ref().map(|l| &l.username) != Some(&now.username);
+                *LAST_USERNAME.lock().unwrap() = now.username.clone();
                 last = Some(now);
+                if user_changed {
+                    crate::tray::refresh(&app);
+                }
             }
             // Read bans and decay when someone signs in, then once a minute.
             if !last.as_ref().is_some_and(|l| l.signed_in) {

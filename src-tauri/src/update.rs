@@ -34,6 +34,8 @@ pub struct UpdateInfo {
     /// The running version is below `min_supported`.
     pub mandatory: bool,
     pub message: Option<String>,
+    /// The GitHub release text for `latest` ("What's new"), when there is one.
+    pub notes: Option<String>,
 }
 
 /// Compares the running version with the policy. Bad version strings never force an update.
@@ -47,15 +49,41 @@ pub fn evaluate(current: &str, policy: &Policy) -> UpdateInfo {
         mandatory: newer(&policy.min_supported) && newer(&latest),
         latest,
         message: policy.message.clone().filter(|m| !m.trim().is_empty()),
+        notes: None,
     }
 }
 
-async fn fetch_policy() -> Result<Policy, String> {
-    let http = reqwest::Client::builder()
+fn http() -> Result<reqwest::Client, String> {
+    reqwest::Client::builder()
         .user_agent(concat!("SwitchDeck/", env!("CARGO_PKG_VERSION")))
         .timeout(Duration::from_secs(10))
         .build()
-        .map_err(|e| e.to_string())?;
+        .map_err(|e| e.to_string())
+}
+
+/// The release text the maintainer wrote on GitHub. Missing or failing = no notes.
+async fn fetch_notes(version: &str) -> Option<String> {
+    #[derive(Deserialize)]
+    struct Release {
+        body: Option<String>,
+    }
+    let url = format!("https://api.github.com/repos/mH8am/switchdeck/releases/tags/v{version}");
+    let res = http().ok()?.get(url).header("Accept", "application/vnd.github+json").send().await.ok()?;
+    let body = res.error_for_status().ok()?.json::<Release>().await.ok()?.body?;
+    release_notes(&body)
+}
+
+/// The part of a release text above the `---` line, without the "What's new" heading.
+/// Empty or still the template = no notes.
+fn release_notes(body: &str) -> Option<String> {
+    let top = body.replace("\r\n", "\n");
+    let top = top.split("\n---").next().unwrap_or_default();
+    let lines: Vec<&str> = top.lines().map(str::trim).filter(|l| !l.is_empty() && !l.starts_with('#') && *l != "-").collect();
+    (!lines.is_empty()).then(|| lines.join("\n").chars().take(2000).collect())
+}
+
+async fn fetch_policy() -> Result<Policy, String> {
+    let http = http()?;
     let res = http.get(POLICY_URL).send().await.map_err(|e| e.to_string())?;
     if !res.status().is_success() {
         return Err(format!("HTTP {}", res.status()));
@@ -68,7 +96,10 @@ async fn fetch_policy() -> Result<Policy, String> {
 pub async fn check_update(app: AppHandle, state: State<'_, AppState>) -> AppResult<UpdateInfo> {
     let current = app.package_info().version.to_string();
     let policy = fetch_policy().await.map_err(|e| AppError::Unknown(format!("Could not check for updates ({e}).")))?;
-    let info = evaluate(&current, &policy);
+    let mut info = evaluate(&current, &policy);
+    if info.available {
+        info.notes = fetch_notes(&info.latest).await;
+    }
     state.outdated.store(info.mandatory, Ordering::SeqCst);
     Ok(info)
 }
@@ -150,6 +181,14 @@ mod tests {
         // A typo in min_supported must not lock everyone out with nothing to update to.
         let i = evaluate("0.1.2", &policy("0.1.2", "0.9.0"));
         assert!(!i.available && !i.mandatory);
+    }
+
+    #[test]
+    fn notes_skip_template_and_install_text() {
+        let template = "## What's new\n- \n\n---\nmacOS: .dmg. Windows: -setup.exe";
+        assert_eq!(release_notes(template), None);
+        let real = "## What's new\r\n- Tray quick-switch\r\n- Backups\r\n\r\n---\r\nmacOS: .dmg";
+        assert_eq!(release_notes(real).as_deref(), Some("- Tray quick-switch\n- Backups"));
     }
 
     #[test]

@@ -16,4 +16,7 @@ pub struct AppState {
     pub unlocked: AtomicBool,
     /// This version is below the minimum supported one; switching is refused until it updates.
     pub outdated: AtomicBool,
+    /// Set after the computer's login confirmed the owner ("Forgot PIN?"): the next
+    /// PIN change doesn't need the old PIN.
+    pub pin_reset_allowed: AtomicBool,
 }

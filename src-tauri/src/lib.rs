@@ -5,6 +5,10 @@ mod ranks;
 mod riot;
 mod settings;
 mod state;
+mod tray;
+mod backup;
+mod os_auth;
+mod stats;
 mod update;
 mod vault;
 mod watcher;
@@ -12,17 +16,8 @@ mod watcher;
 use state::AppState;
 use std::sync::atomic::AtomicBool;
 use std::sync::Mutex;
-use tauri::menu::{Menu, MenuItem};
-use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent};
 use tauri::{Manager, WindowEvent};
-use tauri_plugin_aptabase::EventTracker;
 
-/// Aptabase app key. It is public by design (it ships inside every copy of the app), not a secret.
-/// A build can override it with the APTABASE_APP_KEY environment variable; an empty value turns tracking off.
-const APTABASE_APP_KEY: &str = match option_env!("APTABASE_APP_KEY") {
-    Some(k) => k,
-    None => "A-EU-3498563911",
-};
 
 pub fn run() {
     tauri::Builder::default()
@@ -33,7 +28,8 @@ pub fn run() {
         ))
         .plugin(tauri_plugin_notification::init())
         .plugin(tauri_plugin_updater::Builder::new().build())
-        .plugin(tauri_plugin_aptabase::Builder::new(APTABASE_APP_KEY).build())
+        .plugin(tauri_plugin_aptabase::Builder::new(stats::APP_KEY).with_panic_hook(stats::panic_hook()).build())
+        .plugin(tauri_plugin_dialog::init())
         .setup(|app| {
             riot::process::kill_debug_windows(); // left over from a crash
             let data_dir = app.path().app_data_dir()?;
@@ -44,12 +40,14 @@ pub fn run() {
             let vault = vault::Vault::open(&data_dir, Box::new(vault::OsKeyring::current()))?;
             let mut settings = settings::Settings::load(&data_dir);
             // Anonymous usage stats: never blocks startup, never sends account data.
-            if settings.usage_stats && !APTABASE_APP_KEY.is_empty() {
-                if !settings.install_reported && app.track_event("install", None).is_ok() {
+            stats::set_enabled(settings.usage_stats);
+            if stats::enabled() {
+                if !settings.install_reported {
+                    stats::track(app.handle(), "install", None);
                     settings.install_reported = true;
                     let _ = settings.save(&data_dir);
                 }
-                let _ = app.track_event("app_started", None);
+                stats::track(app.handle(), "app_started", None);
             }
             let unlocked = settings.pin_hash.is_none();
             app.manage(AppState {
@@ -60,30 +58,10 @@ pub fn run() {
                 cancel: Default::default(),
                 unlocked: AtomicBool::new(unlocked),
                 outdated: AtomicBool::new(false),
+                pin_reset_allowed: AtomicBool::new(false),
             });
 
-            let show = MenuItem::with_id(app, "show", "Show SwitchDeck", true, None::<&str>)?;
-            let quit = MenuItem::with_id(app, "quit", "Quit", true, None::<&str>)?;
-            let menu = Menu::with_items(app, &[&show, &quit])?;
-            TrayIconBuilder::with_id("tray")
-                .icon(app.default_window_icon().unwrap().clone())
-                .tooltip("SwitchDeck")
-                .menu(&menu)
-                .show_menu_on_left_click(false)
-                .on_menu_event(|app, e| match e.id.as_ref() {
-                    "show" => watcher::show_main(app),
-                    "quit" => {
-                        riot::process::kill_debug_windows();
-                        app.exit(0)
-                    }
-                    _ => {}
-                })
-                .on_tray_icon_event(|tray, e| {
-                    if let TrayIconEvent::Click { button: MouseButton::Left, button_state: MouseButtonState::Up, .. } = e {
-                        watcher::show_main(tray.app_handle());
-                    }
-                })
-                .build(app)?;
+            tray::create(app.handle())?;
 
             // Windows: drop the native frame; the web UI draws its own title bar.
             #[cfg(target_os = "windows")]
@@ -120,6 +98,10 @@ pub fn run() {
             commands::riot_status,
             commands::update_settings,
             commands::set_pin,
+            commands::lock,
+            commands::unlock_with_os,
+            commands::export_backup,
+            commands::import_backup,
             update::check_update,
             update::install_update,
         ])

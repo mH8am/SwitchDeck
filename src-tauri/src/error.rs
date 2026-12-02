@@ -29,6 +29,14 @@ pub enum AppError {
     AccountNotFound,
     #[error("Wrong PIN.")]
     WrongPin,
+    #[error("This version of SwitchDeck is no longer supported. Update it to keep switching accounts.")]
+    Outdated,
+    #[error("A switch is already in progress.")]
+    SwitchInProgress,
+    #[error("Too many wrong PINs. Try again in {0} seconds.")]
+    PinLocked(u64),
+    #[error("Your computer could not confirm it's you ({0}).")]
+    OsAuthFailed(String),
     #[error("Secure storage error: {0}")]
     Vault(String),
     #[error("{0}")]
@@ -51,8 +59,25 @@ impl AppError {
             AppError::Banned(_) => "Banned",
             AppError::AccountNotFound => "AccountNotFound",
             AppError::WrongPin => "WrongPin",
+            AppError::PinLocked(_) => "PinLocked",
+            AppError::Outdated => "Outdated",
+            AppError::SwitchInProgress => "SwitchInProgress",
+            AppError::OsAuthFailed(_) => "OsAuthFailed",
             AppError::Vault(_) => "Vault",
             AppError::Unknown(_) => "Unknown",
+        }
+    }
+}
+
+impl AppError {
+    /// The variable part of the message, so the UI can translate the rest.
+    pub fn detail(&self) -> Option<String> {
+        match self {
+            AppError::WrongAccount(d) | AppError::RendererFailed(d) | AppError::Banned(d) | AppError::OsAuthFailed(d) => {
+                Some(d.clone())
+            }
+            AppError::PinLocked(secs) => Some(secs.to_string()),
+            _ => None,
         }
     }
 }
@@ -60,9 +85,10 @@ impl AppError {
 impl Serialize for AppError {
     fn serialize<S: serde::Serializer>(&self, s: S) -> Result<S::Ok, S::Error> {
         use serde::ser::SerializeStruct;
-        let mut st = s.serialize_struct("AppError", 2)?;
+        let mut st = s.serialize_struct("AppError", 3)?;
         st.serialize_field("kind", self.kind())?;
         st.serialize_field("message", &self.to_string())?;
+        st.serialize_field("detail", &self.detail())?;
         st.end()
     }
 }
