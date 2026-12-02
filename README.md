@@ -4,6 +4,15 @@ Save several accounts and switch between them in one click. Works with the Riot 
 
 > SwitchDeck is an independent project. It is not made, endorsed or supported by Riot Games. Game names are trademarks of their owners. The game logos in the app are Riot Games' artwork, used only to label games; see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
+![SwitchDeck: your accounts, with ranks, bans and decay countdown](docs/screenshot.png)
+
+<p>
+  <img src="docs/screenshot-switching.png" alt="Switching accounts: progress screen" width="49%" />
+  <img src="docs/screenshot-settings.png" alt="Settings: language, PIN lock, encrypted backup" width="49%" />
+</p>
+
+*The pictures use sample accounts.*
+
 ## What it does
 - One click: signs out, signs in to the account you pick, and starts its game.
 - Comes to the front when you sign out of the Riot Client.

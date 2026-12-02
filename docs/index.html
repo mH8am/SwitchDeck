@@ -21,6 +21,10 @@
     .btn:hover { filter: brightness(1.1); }
     .meta { color: var(--muted); font-size: 14px; margin-top: 12px; min-height: 1.5em; }
     .shot { width: 100%; margin: 44px 0 8px; border-radius: 10px; border: 1px solid var(--line); box-shadow: 0 30px 80px #000c; }
+    .shots { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 18px; margin: 18px 0 6px; align-items: start; }
+    .shots figure { margin: 0; }
+    .shots img { width: 100%; border-radius: 10px; border: 1px solid var(--line); box-shadow: 0 18px 50px #000b; }
+    .shots figcaption { color: var(--muted); font-size: 14px; margin-top: 8px; }
     h2 { font-size: 24px; margin: 56px 0 16px; }
     .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; }
     .card { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 18px; }
@@ -46,6 +50,11 @@
   <div id="meta" class="meta"></div>
 
   <img class="shot" src="screenshot.png" alt="SwitchDeck showing four saved accounts with their ranks" />
+  <div class="shots">
+    <figure><img src="screenshot-switching.png" alt="The progress screen while switching accounts" loading="lazy" /><figcaption>One click: it signs out, signs in and starts the game</figcaption></figure>
+    <figure><img src="screenshot-settings.png" alt="Settings with language, PIN lock and encrypted backup" loading="lazy" /><figcaption>Six languages, PIN lock and encrypted backups</figcaption></figure>
+  </div>
+  <p class="meta">The pictures use sample accounts.</p>
 
   <h2>What it does</h2>
   <div class="grid">

@@ -1,4 +1,5 @@
 // Development only: lets the interface run in a browser with sample data.
+import { emit } from "@tauri-apps/api/event";
 import { mockIPC } from "@tauri-apps/api/mocks";
 
 export function install() {
@@ -11,14 +12,19 @@ export function install() {
     { id: "4", label: "Runeterra", username: "sample_lor", default_game: "runeterra", color: "#1f9d7a", riot_id: null, region: null, info },
   ];
   mockIPC(
-    (cmd) => {
+    (cmd, args) => {
       if (cmd === "get_state")
         return { accounts, settings: { launch_game_after_login: true, show_on_logout: true, has_pin: false, has_valorant_key: false, usage_stats: true, auto_lock_minutes: 15 }, autostart: false, locked: false, platform: "macos" };
-      if (cmd === "check_update") return { current: "0.1.2", latest: "0.1.3", available: true, mandatory: false, message: null, notes: "- Tray quick-switch\n- Encrypted backups" };
-      if (cmd === "plugin:app|version") return "0.1.2";
+      if (cmd === "check_update") return { current: "0.1.4", latest: "0.1.5", available: true, mandatory: false, message: null, notes: "- Tray quick-switch\n- Encrypted backups" };
+      if (cmd === "plugin:app|version") return "0.1.5";
       if (cmd === "riot_status") return { client_running: true, signed_in: true, username: "sample_lol", riot_id: "Sample#EUW" };
       if (cmd === "refresh_ranks") return new Promise(() => {});
-      if (cmd === "switch_account") return new Promise(() => {});
+      if (cmd === "switch_account") {
+        // Show the progress screen like the real backend does, then never finish (for screenshots).
+        const id = (args as { id: string }).id;
+        void emit("switch://started", id).then(() => emit("riot://progress", { account_id: id, step: "signing_in", message: "" }));
+        return new Promise(() => {});
+      }
       if (cmd === "set_tray_text" || cmd === "lock") return null;
       return null;
     },
