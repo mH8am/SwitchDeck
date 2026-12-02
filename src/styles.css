@@ -174,9 +174,9 @@ button.link:hover:not(:disabled) { color: var(--text); }
 #unlock-wait { min-height: 1em; }
 .update-bar > button { white-space: nowrap; flex-shrink: 0; }
 
-/* Game logos in the sidebar */
-.rail-btn .glyph-img { width: 28px; height: 28px; object-fit: contain; opacity: 0.65; transition: opacity 0.15s, transform 0.15s; }
-.rail-btn:hover .glyph-img { opacity: 0.9; }
-.rail-btn[aria-pressed="true"] .glyph-img { opacity: 1; transform: scale(1.06); }
+/* Game logos in the sidebar: one shape, painted with the button's own colour
+   (muted, brighter on hover, full when selected), like the other sidebar icons. */
+.glyph-mask { display: block; width: 28px; height: 28px; background-color: currentColor; -webkit-mask: var(--icon) center / contain no-repeat; mask: var(--icon) center / contain no-repeat; transition: transform 0.15s; }
+.rail-btn[aria-pressed="true"] .glyph-mask { transform: scale(1.06); }
 .grid-glyph { display: grid; place-items: center; height: 28px; }
 .grid-glyph svg { width: 24px; height: 24px; fill: currentColor; }

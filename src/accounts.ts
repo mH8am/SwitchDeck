@@ -20,14 +20,13 @@ const GAME_ICON: Record<Game, string> = {
   runeterra: runeterraIcon,
 };
 
-/** The sidebar icon: the game's logo, or a small grid for "All". */
+/** The sidebar icon: the game's logo as a one-colour shape that takes the button's text colour, or a grid for "All". */
 function filterIcon(id: Game | "all"): HTMLElement {
   if (id !== "all") {
-    const img = el("img", "glyph-img");
-    img.src = GAME_ICON[id];
-    img.alt = ""; // the game's name is written right below
-    img.draggable = false;
-    return img;
+    const icon = el("span", "glyph-mask");
+    icon.style.setProperty("--icon", `url("${GAME_ICON[id]}")`);
+    icon.setAttribute("aria-hidden", "true"); // the game's name is written right below
+    return icon;
   }
   const grid = el("span", "glyph grid-glyph");
   grid.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="8" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/><rect x="13" y="13" width="8" height="8" rx="1.5"/></svg>';
