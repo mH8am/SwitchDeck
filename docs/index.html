@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SwitchDeck: switch Riot accounts in one click</title>
+  <meta name="description" content="Free, open-source app for macOS and Windows that saves your Riot Games accounts and switches between them in one click. Passwords stay on your computer." />
+  <link rel="icon" href="icon.png" />
+  <style>
+    :root { color-scheme: dark; --bg: #0b0b0d; --card: #16161a; --line: #2b2b32; --text: #f2efea; --muted: #9a98a0; --accent: #ff4655; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: radial-gradient(120% 60% at 80% 0%, #ff465522, transparent 60%), var(--bg); color: var(--text); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; }
+    main { max-width: 1040px; margin: 0 auto; padding: 56px 24px 72px; }
+    header { display: flex; align-items: center; gap: 14px; }
+    .mark { width: 44px; height: 44px; display: grid; place-items: center; background: var(--accent); font-weight: 800; clip-path: polygon(0 0, 100% 0, 100% 72%, 72% 100%, 0 100%); }
+    h1 { font-size: clamp(34px, 6vw, 56px); line-height: 1.05; margin: 40px 0 14px; letter-spacing: -0.02em; }
+    .lead { color: var(--muted); font-size: 19px; max-width: 640px; margin: 0 0 28px; }
+    .buttons { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+    .btn { display: inline-block; padding: 13px 22px; border-radius: 6px; background: var(--accent); color: #fff; font-weight: 700; text-decoration: none; }
+    .btn.secondary { background: transparent; border: 1px solid var(--line); color: var(--text); font-weight: 500; }
+    .btn:hover { filter: brightness(1.1); }
+    .meta { color: var(--muted); font-size: 14px; margin-top: 12px; min-height: 1.5em; }
+    .shot { width: 100%; margin: 44px 0 8px; border-radius: 10px; border: 1px solid var(--line); box-shadow: 0 30px 80px #000c; }
+    h2 { font-size: 24px; margin: 56px 0 16px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; }
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 18px; }
+    .card h3 { margin: 0 0 6px; font-size: 16px; }
+    .card p { margin: 0; color: var(--muted); font-size: 14px; }
+    ol { padding-left: 20px; color: var(--muted); }
+    ol strong { color: var(--text); }
+    footer { margin-top: 64px; color: var(--muted); font-size: 13px; border-top: 1px solid var(--line); padding-top: 20px; }
+    a { color: var(--text); }
+  </style>
+</head>
+<body>
+<main>
+  <header><div class="mark">SD</div><strong>SwitchDeck</strong></header>
+
+  <h1>All your Riot accounts.<br />One click to switch.</h1>
+  <p class="lead">Save your Valorant, League of Legends, TFT and Runeterra accounts once. Then switch between them in one click, from the window or the tray. Free, open source, and your passwords never leave your computer.</p>
+
+  <div class="buttons">
+    <a id="primary" class="btn" href="https://github.com/mH8am/switchdeck/releases">Download</a>
+    <a id="secondary" class="btn secondary" href="https://github.com/mH8am/switchdeck/releases">All downloads</a>
+  </div>
+  <div id="meta" class="meta"></div>
+
+  <img class="shot" src="screenshot.png" alt="SwitchDeck showing four saved accounts with their ranks" />
+
+  <h2>What it does</h2>
+  <div class="grid">
+    <div class="card"><h3>One-click switching</h3><p>Signs out, signs in to the account you pick and starts its game. Also from the tray menu.</p></div>
+    <div class="card"><h3>Ranks, bans and decay</h3><p>LoL and TFT ranks, ban warnings, a League decay countdown and when you last played.</p></div>
+    <div class="card"><h3>Private by design</h3><p>Passwords live in macOS Keychain or Windows Credential Manager. Optional PIN lock with auto-lock.</p></div>
+    <div class="card"><h3>Encrypted backups</h3><p>Move all your accounts to a new computer with one password-protected file.</p></div>
+    <div class="card"><h3>Six languages</h3><p>English, Français, Español, Português (Brasil), Türkçe and 한국어.</p></div>
+    <div class="card"><h3>Updates itself</h3><p>New versions install in one click from inside the app.</p></div>
+  </div>
+
+  <h2>First run</h2>
+  <ol>
+    <li><strong>Windows:</strong> if SmartScreen appears, press <em>More info</em> then <em>Run anyway</em>.</li>
+    <li><strong>macOS:</strong> open the .dmg and drag SwitchDeck to Applications. The first time, open <em>System Settings → Privacy &amp; Security</em> and press <em>Open Anyway</em>.</li>
+    <li>Press <strong>+ Add account</strong>, enter the Riot username and password, then press <strong>Play</strong>.</li>
+  </ol>
+
+  <footer>
+    SwitchDeck is an independent, MIT-licensed project by <a href="https://github.com/mH8am">mH8am</a>. It is not made, endorsed or supported by Riot Games. Game names are trademarks of their owners.
+    · <a href="https://github.com/mH8am/switchdeck">Source code</a>
+    · <a href="https://github.com/mH8am/switchdeck#privacy-and-risks">Privacy</a>
+  </footer>
+</main>
+<script>
+  // Point the main button at the right installer for this visitor, from the newest release
+  // (pre-releases included). Without JavaScript or if GitHub is unreachable, the buttons
+  // simply lead to the Releases page.
+  (async () => {
+    const ua = navigator.userAgent;
+    const os = /Mac/i.test(ua) ? "mac" : /Windows/i.test(ua) ? "win" : null;
+    try {
+      const res = await fetch("https://api.github.com/repos/mH8am/switchdeck/releases?per_page=10");
+      const release = (await res.json()).find((r) => !r.draft);
+      if (!release) return;
+      const asset = (re) => release.assets.find((a) => re.test(a.name));
+      const dmg = asset(/\.dmg$/), exe = asset(/-setup\.exe$/);
+      const primary = document.getElementById("primary"), secondary = document.getElementById("secondary");
+      const pick = os === "mac" ? [dmg, "Download for macOS", exe, "Windows version"] : [exe, "Download for Windows", dmg, "macOS version"];
+      if (pick[0]) { primary.href = pick[0].browser_download_url; primary.textContent = pick[1]; }
+      if (os && pick[2]) { secondary.href = pick[2].browser_download_url; secondary.textContent = pick[3]; }
+      document.getElementById("meta").textContent =
+        `Version ${release.tag_name.replace(/^v/, "")}${release.prerelease ? " (pre-release)" : ""} · ${new Date(release.published_at).toLocaleDateString()}`;
+    } catch {}
+  })();
+</script>
+</body>
+</html>

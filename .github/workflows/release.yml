@@ -4,7 +4,7 @@ on:
   push:
     branches: [main]
     # Editing update.json or docs only changes what users are told; no new build needed.
-    paths-ignore: ["update.json", "**.md"]
+    paths-ignore: ["update.json", "**.md", "docs/**"]
     tags: ["v*"]
   workflow_dispatch:
 
