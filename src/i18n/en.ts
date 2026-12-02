@@ -74,6 +74,11 @@ export const en = {
   "detail.never_played": "Not played with SwitchDeck yet",
   "detail.rank_failed": "Couldn't load ranks ({ago}): {reason}",
   "detail.delete_confirm": "Delete \"{name}\"? Its saved password is removed from secure storage.",
+  "ctx.copy_username": "Copy username",
+  "ctx.copy_riot_id": "Copy Riot ID",
+  "ctx.refresh_ranks": "Refresh ranks",
+  "ctx.copied": "Copied.",
+  "ctx.menu": "Actions",
 
   "ago.now": "just now",
   "ago.min": "{n} min ago",

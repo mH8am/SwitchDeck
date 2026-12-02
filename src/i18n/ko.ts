@@ -75,6 +75,11 @@ export const ko: Record<Key, string> = {
   "detail.never_played": "아직 SwitchDeck으로 플레이하지 않음",
   "detail.rank_failed": "티어를 불러오지 못했습니다({ago}): {reason}",
   "detail.delete_confirm": "\"{name}\"을(를) 삭제할까요? 저장된 비밀번호가 보안 저장소에서 삭제됩니다.",
+  "ctx.copy_username": "사용자 이름 복사",
+  "ctx.copy_riot_id": "Riot ID 복사",
+  "ctx.refresh_ranks": "티어 새로고침",
+  "ctx.copied": "복사했습니다.",
+  "ctx.menu": "작업",
 
   "ago.now": "방금",
   "ago.min": "{n}분 전",

@@ -43,6 +43,31 @@ for (const lang of LANGS) {
   check(await page.locator("#detail").isVisible(), `[${lang}] detail panel opens`);
   check((await page.locator("#detail-notes").textContent())?.includes("ranked only"), `[${lang}] notes show in the panel`);
 
+  // Right-click: accounts get a menu; the browser's own menu is blocked everywhere except text fields.
+  await page.evaluate(() => {
+    window.__contextPrevented = [];
+    window.addEventListener("contextmenu", (e) => window.__contextPrevented.push(e.defaultPrevented));
+  });
+  await page.locator(".tile").nth(0).click({ button: "right" });
+  check(await page.locator("#ctx-menu").isVisible(), `[${lang}] right-click on an account opens the menu`);
+  const labels = await page.locator("#ctx-menu .ctx-item").allTextContents();
+  check(labels.length >= 6 && labels.every((l) => !/^[a-z]+\.[a-z_]+$/.test(l)), `[${lang}] menu has ${labels.length} translated items`);
+  await page.keyboard.press("ArrowDown");
+  await page.keyboard.press("Escape");
+  check(!(await page.locator("#ctx-menu").isVisible()), `[${lang}] Escape closes the menu`);
+  await page.locator(".tile").nth(0).click({ button: "right" });
+  await page.mouse.click(600, 600);
+  check(!(await page.locator("#ctx-menu").isVisible()), `[${lang}] clicking elsewhere closes the menu`);
+  await page.locator("#heading").click({ button: "right" });
+  check(!(await page.locator("#ctx-menu").isVisible()), `[${lang}] no menu on the title`);
+  await page.locator("#accounts").evaluate((n) => n.getBoundingClientRect()); // empty area below the tiles
+  await page.mouse.click(600, 600, { button: "right" });
+  check((await page.locator("#ctx-menu .ctx-item").count()) === 2, `[${lang}] empty space offers Add account and Settings`);
+  await page.keyboard.press("Escape");
+  await page.locator("#search").click({ button: "right" });
+  const prevented = await page.evaluate(() => window.__contextPrevented);
+  check(prevented.length === 5 && prevented.slice(0, 4).every(Boolean) && prevented[4] === false, `[${lang}] browser menu blocked, except in text fields`);
+  await page.keyboard.press("Escape");
   await page.selectOption("#sort", "name");
   const names = await page.locator(".tile strong").allTextContents();
   check(JSON.stringify(names) === JSON.stringify([...names].sort((a, b) => a.localeCompare(b))), `[${lang}] sort by name`);

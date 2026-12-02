@@ -75,6 +75,11 @@ export const tr: Record<Key, string> = {
   "detail.never_played": "SwitchDeck ile henüz oynanmadı",
   "detail.rank_failed": "Rütbeler yüklenemedi ({ago}): {reason}",
   "detail.delete_confirm": "\"{name}\" silinsin mi? Kayıtlı parolası güvenli depodan kaldırılır.",
+  "ctx.copy_username": "Kullanıcı adını kopyala",
+  "ctx.copy_riot_id": "Riot ID'yi kopyala",
+  "ctx.refresh_ranks": "Rütbeleri yenile",
+  "ctx.copied": "Kopyalandı.",
+  "ctx.menu": "İşlemler",
 
   "ago.now": "az önce",
   "ago.min": "{n} dk önce",

@@ -347,7 +347,7 @@ export function openAccountDialog(acc?: Account) {
   $<HTMLDialogElement>("account-dialog").showModal();
 }
 
-async function doDelete(acc: Account) {
+export async function doDelete(acc: Account) {
   if (!confirm(t("detail.delete_confirm", { name: acc.label }))) return;
   try {
     await api.remove(acc.id);

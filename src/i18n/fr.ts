@@ -75,6 +75,11 @@ export const fr: Record<Key, string> = {
   "detail.never_played": "Pas encore joué avec SwitchDeck",
   "detail.rank_failed": "Impossible de charger les rangs ({ago}) : {reason}",
   "detail.delete_confirm": "Supprimer « {name} » ? Son mot de passe enregistré sera retiré du stockage sécurisé.",
+  "ctx.copy_username": "Copier le nom d'utilisateur",
+  "ctx.copy_riot_id": "Copier le Riot ID",
+  "ctx.refresh_ranks": "Actualiser les rangs",
+  "ctx.copied": "Copié.",
+  "ctx.menu": "Actions",
 
   "ago.now": "à l'instant",
   "ago.min": "il y a {n} min",

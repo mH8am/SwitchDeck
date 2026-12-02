@@ -75,6 +75,11 @@ export const ptBR: Record<Key, string> = {
   "detail.never_played": "Ainda não jogou com o SwitchDeck",
   "detail.rank_failed": "Não foi possível carregar os elos ({ago}): {reason}",
   "detail.delete_confirm": "Excluir \"{name}\"? A senha salva será removida do armazenamento seguro.",
+  "ctx.copy_username": "Copiar usuário",
+  "ctx.copy_riot_id": "Copiar Riot ID",
+  "ctx.refresh_ranks": "Atualizar elos",
+  "ctx.copied": "Copiado.",
+  "ctx.menu": "Ações",
 
   "ago.now": "agora mesmo",
   "ago.min": "há {n} min",

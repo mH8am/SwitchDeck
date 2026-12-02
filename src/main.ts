@@ -6,7 +6,8 @@ import "@fontsource/barlow-condensed/500.css";
 import "@fontsource/barlow-condensed/600.css";
 import "@fontsource/barlow-condensed/700.css";
 import { api, events } from "./api";
-import { initAccounts, openAccountDialog, refreshStaleRanks, renderAll, setSession } from "./accounts";
+import { doDelete, doSwitch, initAccounts, openAccountDialog, refreshRanks, refreshStaleRanks, renderAll, select, setSession } from "./accounts";
+import { initContextMenu } from "./contextmenu";
 import { $ } from "./dom";
 import { chosenLanguage, setLanguage, t } from "./i18n";
 import { initLock } from "./lock";
@@ -57,6 +58,15 @@ initAccounts(refresh);
 initSettings(refresh, onLanguageChange);
 initLock(refresh, () => void refreshStaleRanks());
 initUpdates();
+initContextMenu({
+  select,
+  play: (a, launch) => void doSwitch(a, launch),
+  refresh: (a) => void refreshRanks(a.id),
+  edit: (a) => openAccountDialog(a),
+  remove: (a) => void doDelete(a),
+  addAccount: () => openAccountDialog(),
+  openSettings: () => $("open-settings").click(),
+});
 onLanguageChange();
 
 document.addEventListener("keydown", (e) => {
