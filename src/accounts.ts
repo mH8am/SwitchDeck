@@ -7,7 +7,32 @@ import { selected, store, type SortBy } from "./store";
 import { toast } from "./toast";
 
 const GAMES: Game[] = ["valorant", "league_of_legends", "tft", "runeterra"];
-const GLYPH: Record<Game | "all", string> = { all: "▦", valorant: "▼", league_of_legends: "◆", tft: "⬢", runeterra: "✦" };
+// Game logos for the sidebar. Vite turns these imports into URLs of real files (see vite.config.ts).
+import valorantIcon from "./icons/valorant.png";
+import leagueIcon from "./icons/league_of_legends.svg";
+import tftIcon from "./icons/tft.svg";
+import runeterraIcon from "./icons/runeterra.png";
+
+const GAME_ICON: Record<Game, string> = {
+  valorant: valorantIcon,
+  league_of_legends: leagueIcon,
+  tft: tftIcon,
+  runeterra: runeterraIcon,
+};
+
+/** The sidebar icon: the game's logo, or a small grid for "All". */
+function filterIcon(id: Game | "all"): HTMLElement {
+  if (id !== "all") {
+    const img = el("img", "glyph-img");
+    img.src = GAME_ICON[id];
+    img.alt = ""; // the game's name is written right below
+    img.draggable = false;
+    return img;
+  }
+  const grid = el("span", "glyph grid-glyph");
+  grid.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="8" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/><rect x="13" y="13" width="8" height="8" rx="1.5"/></svg>';
+  return grid;
+}
 
 /** Which of the four progress dots each backend step lights up. */
 const STEP_INDEX: Record<string, number> = {
@@ -38,7 +63,7 @@ function renderFilters() {
     const b = el("button", "rail-btn");
     b.type = "button";
     b.setAttribute("aria-pressed", String(store.filter === id));
-    b.append(el("span", "glyph", GLYPH[id]), id === "all" ? t("filter.all") : shortGameName(id));
+    b.append(filterIcon(id), id === "all" ? t("filter.all") : shortGameName(id));
     b.addEventListener("click", () => {
       store.filter = id;
       renderAll();

@@ -23,6 +23,11 @@ for (const lang of LANGS) {
   await page.waitForSelector(".tile");
 
   check((await page.locator(".tile").count()) === 4, `[${lang}] shows the 4 sample accounts`);
+  // Every game icon in the sidebar must really load (4 games in the sample data).
+  const icons = await page.locator(".rail-btn img.glyph-img").evaluateAll((imgs) =>
+    Promise.all(imgs.map((i) => (i.complete ? Promise.resolve() : new Promise((r) => { i.onload = i.onerror = r; })).then(() => i.naturalWidth))),
+  );
+  check(icons.length === 4 && icons.every((w) => w > 0), `[${lang}] sidebar game icons load (${icons.length})`);
   await page.locator(".tile").nth(1).click();
   check(await page.locator("#detail").isVisible(), `[${lang}] detail panel opens`);
   check((await page.locator("#detail-notes").textContent())?.includes("ranked only"), `[${lang}] notes show in the panel`);
