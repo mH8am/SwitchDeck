@@ -63,7 +63,7 @@ jobs:
           releaseDraft: true
           prerelease: true
           args: ${{ matrix.args }}
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: SwitchDeck-${{ matrix.os }}
           path: |
