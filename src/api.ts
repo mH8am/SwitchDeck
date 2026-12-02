@@ -11,6 +11,7 @@ export interface Account {
   color: string | null;
   riot_id: string | null;
   region: string | null;
+  notes?: string | null;
   info: AccountInfo;
 }
 
@@ -29,6 +30,7 @@ export interface AccountInfo {
   bans: { scope: string; until_ms: number | null }[];
   decay: { solo_days: number | null; flex_days: number | null; read_at: number } | null;
   checked_at: number | null;
+  last_played?: number | null;
 }
 
 export interface AccountInput {
@@ -39,6 +41,7 @@ export interface AccountInput {
   color: string | null;
   riot_id: string | null;
   region: string | null;
+  notes: string | null;
 }
 
 export interface Settings {
@@ -47,6 +50,7 @@ export interface Settings {
   has_pin: boolean;
   has_valorant_key: boolean;
   usage_stats: boolean;
+  auto_lock_minutes: number;
 }
 
 export interface Snapshot {
@@ -73,6 +77,22 @@ export interface Progress {
 export interface AppError {
   kind: string;
   message: string;
+  detail?: string | null;
+}
+
+export interface SwitchFinished {
+  id: string;
+  ok: boolean;
+  error: AppError | null;
+}
+
+export interface TrayText {
+  show: string;
+  quit: string;
+  switch_to: string;
+  locked: string;
+  no_accounts: string;
+  signed_in_as: string;
 }
 
 export const api = {
@@ -84,12 +104,22 @@ export const api = {
   reorder: (ids: string[]) => invoke<void>("reorder_accounts", { ids }),
   switchTo: (id: string, launch?: boolean) => invoke<void>("switch_account", { id, launch }),
   refreshRanks: (id: string) => invoke<{ account: Account; problems: string[] }>("refresh_ranks", { id }),
-  setValorantKey: (key: string) => invoke<void>("set_valorant_key", { key }),
   cancel: () => invoke<void>("cancel_switch"),
   status: () => invoke<SessionStatus>("riot_status"),
-  saveSettings: (s: { launchGameAfterLogin: boolean; showOnLogout: boolean; autostart: boolean; usageStats: boolean }) =>
-    invoke<Settings>("update_settings", s),
+  saveSettings: (s: {
+    launchGameAfterLogin: boolean;
+    showOnLogout: boolean;
+    autostart: boolean;
+    usageStats: boolean;
+    autoLockMinutes: number;
+  }) => invoke<Settings>("update_settings", s),
   setPin: (current: string, newPin: string | null) => invoke<void>("set_pin", { current, newPin }),
+  lock: () => invoke<void>("lock"),
+  unlockWithOs: () => invoke<void>("unlock_with_os"),
+  exportBackup: (path: string, passphrase: string) => invoke<number>("export_backup", { path, passphrase }),
+  importBackup: (path: string, passphrase: string) =>
+    invoke<{ added: number; skipped: number }>("import_backup", { path, passphrase }),
+  setTrayText: (text: TrayText) => invoke<void>("set_tray_text", { text }),
   checkUpdate: () => invoke<UpdateInfo>("check_update"),
   installUpdate: () => invoke<void>("install_update"),
 };
@@ -100,6 +130,7 @@ export interface UpdateInfo {
   available: boolean;
   mandatory: boolean;
   message: string | null;
+  notes: string | null;
 }
 
 export const events = {
@@ -107,11 +138,9 @@ export const events = {
   onSession: (f: (s: SessionStatus) => void) => listen<SessionStatus>("riot://session", (e) => f(e.payload)),
   onProgress: (f: (p: Progress) => void) => listen<Progress>("riot://progress", (e) => f(e.payload)),
   onLoggedOut: (f: () => void) => listen("riot://logged-out", () => f()),
+  onSwitchStarted: (f: (id: string) => void) => listen<string>("switch://started", (e) => f(e.payload)),
+  onSwitchFinished: (f: (r: SwitchFinished) => void) => listen<SwitchFinished>("switch://finished", (e) => f(e.payload)),
   onUpdateProgress: (f: (p: { downloaded: number; total: number | null }) => void) =>
     listen<{ downloaded: number; total: number | null }>("update://progress", (e) => f(e.payload)),
 };
 
-export function errorMessage(e: unknown): string {
-  if (e && typeof e === "object" && "message" in e) return String((e as AppError).message);
-  return String(e);
-}

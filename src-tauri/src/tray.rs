@@ -9,29 +9,61 @@ use tauri::{AppHandle, Manager, Wry};
 use tauri_plugin_notification::NotificationExt;
 
 const TRAY_ID: &str = "tray";
+
+/// Menu and notification wording, sent by the window in the user's language.
+#[derive(Clone, serde::Deserialize)]
+pub struct TrayText {
+    show: String,
+    quit: String,
+    /// "{name}" is replaced by the account name.
+    switch_to: String,
+    locked: String,
+    no_accounts: String,
+    signed_in_as: String,
+}
+
+static TEXT: std::sync::Mutex<Option<TrayText>> = std::sync::Mutex::new(None);
+
+fn text() -> TrayText {
+    TEXT.lock().unwrap().clone().unwrap_or_else(|| TrayText {
+        show: "Show SwitchDeck".into(),
+        quit: "Quit".into(),
+        switch_to: "Switch to {name}".into(),
+        locked: "Unlock SwitchDeck to switch".into(),
+        no_accounts: "No accounts yet".into(),
+        signed_in_as: "Signed in as {name}.".into(),
+    })
+}
+
+#[tauri::command]
+pub fn set_tray_text(text: TrayText, app: AppHandle) {
+    *TEXT.lock().unwrap() = Some(text);
+    refresh(&app);
+}
 const ACCOUNT_PREFIX: &str = "acc:";
 
 fn build_menu(app: &AppHandle) -> tauri::Result<Menu<Wry>> {
+    let t = text();
     let menu = Menu::new(app)?;
-    menu.append(&MenuItem::with_id(app, "show", "Show SwitchDeck", true, None::<&str>)?)?;
+    menu.append(&MenuItem::with_id(app, "show", &t.show, true, None::<&str>)?)?;
     menu.append(&PredefinedMenuItem::separator(app)?)?;
     let state = app.state::<AppState>();
     if !state.unlocked.load(Ordering::SeqCst) {
-        menu.append(&MenuItem::with_id(app, "locked", "Unlock SwitchDeck to switch", false, None::<&str>)?)?;
+        menu.append(&MenuItem::with_id(app, "locked", &t.locked, false, None::<&str>)?)?;
     } else {
         let accounts = state.vault.list();
         if accounts.is_empty() {
-            menu.append(&MenuItem::with_id(app, "none", "No accounts yet", false, None::<&str>)?)?;
+            menu.append(&MenuItem::with_id(app, "none", &t.no_accounts, false, None::<&str>)?)?;
         }
         let current = watcher::last_username();
         for a in accounts {
             let signed_in = current.as_deref().is_some_and(|u| u.eq_ignore_ascii_case(&a.username));
-            let label = if signed_in { format!("✓ {}", a.label) } else { format!("Switch to {}", a.label) };
+            let label = if signed_in { format!("✓ {}", a.label) } else { t.switch_to.replace("{name}", &a.label) };
             menu.append(&MenuItem::with_id(app, format!("{ACCOUNT_PREFIX}{}", a.id), label, true, None::<&str>)?)?;
         }
     }
     menu.append(&PredefinedMenuItem::separator(app)?)?;
-    menu.append(&MenuItem::with_id(app, "quit", "Quit", true, None::<&str>)?)?;
+    menu.append(&MenuItem::with_id(app, "quit", &t.quit, true, None::<&str>)?)?;
     Ok(menu)
 }
 
@@ -77,7 +109,7 @@ fn switch_from_tray(app: AppHandle, id: String) {
         let label = app.state::<AppState>().vault.get(&id).map(|a| a.label).unwrap_or_default();
         let result = commands::run_switch(&app, &id, None).await;
         let body = match &result {
-            Ok(()) => format!("Signed in as {label}."),
+            Ok(()) => text().signed_in_as.replace("{name}", &label),
             Err(e) => e.to_string(),
         };
         let _ = app.notification().builder().title("SwitchDeck").body(body).show();

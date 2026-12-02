@@ -9,55 +9,69 @@
   <body>
     <div class="drag" data-tauri-drag-region></div>
     <div class="winctl">
-      <button id="win-min" type="button" aria-label="Minimize"><svg viewBox="0 0 10 10"><path d="M0 5.5h10"/></svg></button>
-      <button id="win-max" type="button" aria-label="Maximize"><svg viewBox="0 0 10 10"><rect x="0.5" y="0.5" width="9" height="9"/></svg></button>
-      <button id="win-close" type="button" aria-label="Close" class="close"><svg viewBox="0 0 10 10"><path d="M0 0l10 10M10 0L0 10"/></svg></button>
+      <button id="win-min" type="button" data-i18n-aria="win.minimize"><svg viewBox="0 0 10 10"><path d="M0 5.5h10"/></svg></button>
+      <button id="win-max" type="button" data-i18n-aria="win.maximize"><svg viewBox="0 0 10 10"><rect x="0.5" y="0.5" width="9" height="9"/></svg></button>
+      <button id="win-close" type="button" data-i18n-aria="win.close" class="close"><svg viewBox="0 0 10 10"><path d="M0 0l10 10M10 0L0 10"/></svg></button>
     </div>
+
     <main id="lock" class="lock hidden">
       <form id="unlock-form" class="lock-card stack">
         <div class="mark">SD</div>
-        <h2>Welcome back</h2>
-        <label>PIN<input id="unlock-pin" type="password" inputmode="numeric" autocomplete="off" required /></label>
-        <button type="submit" class="primary big">Unlock</button>
+        <h2 data-i18n="lock.title"></h2>
+        <label><span data-i18n="lock.pin"></span><input id="unlock-pin" type="password" inputmode="numeric" autocomplete="off" required /></label>
+        <small id="unlock-wait" class="muted" aria-live="polite"></small>
+        <button id="unlock-btn" type="submit" class="primary big" data-i18n="lock.unlock"></button>
+        <button id="forgot-pin" type="button" class="link" data-i18n="lock.forgot"></button>
+        <small class="muted" data-i18n="lock.os_prompt"></small>
       </form>
     </main>
 
     <div id="must-update" class="must-update hidden" role="alertdialog" aria-labelledby="must-update-title">
       <div class="lock-card stack">
         <div class="mark">SD</div>
-        <h2 id="must-update-title">Update required</h2>
+        <h2 id="must-update-title" data-i18n="update.required"></h2>
         <p id="must-update-text" class="muted"></p>
-        <button id="must-update-btn" class="primary big" type="button">Update now</button>
+        <details id="must-update-notes" class="notes hidden"><summary data-i18n="update.whats_new"></summary><pre></pre></details>
+        <button id="must-update-btn" class="primary big" type="button" data-i18n="update.now"></button>
         <small id="must-update-status" class="muted"></small>
       </div>
     </div>
 
     <div id="app" class="shell hidden">
-      <nav class="rail" aria-label="Games">
+      <nav class="rail" data-i18n-aria="rail.games">
         <div class="mark" title="SwitchDeck">SD</div>
         <div id="filters" class="filters"></div>
-        <button id="open-settings" class="rail-btn" type="button"><span class="glyph">⚙</span>Settings</button>
+        <button id="open-settings" class="rail-btn" type="button"><span class="glyph">⚙</span><span data-i18n="rail.settings"></span></button>
       </nav>
 
       <section class="stage">
         <div id="update-bar" class="update-bar hidden" role="status">
-          <span id="update-text"></span>
-          <button id="update-now" class="primary" type="button">Update now</button>
-          <button id="update-later" class="ghost" type="button">Later</button>
+          <div class="update-body">
+            <span id="update-text"></span>
+            <details id="update-notes" class="notes hidden"><summary data-i18n="update.whats_new"></summary><pre></pre></details>
+          </div>
+          <button id="update-now" class="primary" type="button" data-i18n="update.now"></button>
+          <button id="update-later" class="ghost" type="button" data-i18n="update.later"></button>
         </div>
         <header class="topbar" data-tauri-drag-region>
           <div data-tauri-drag-region>
-            <h1 id="heading" data-tauri-drag-region>Your accounts</h1>
-            <div id="session" class="session" data-tauri-drag-region>Checking Riot Client…</div>
+            <h1 id="heading" data-tauri-drag-region data-i18n="top.heading"></h1>
+            <div id="session" class="session" data-tauri-drag-region data-i18n="top.checking"></div>
           </div>
-          <input id="search" type="search" placeholder="Search  ⌘F" autocomplete="off" />
-          <button id="add" class="outline" type="button">+ Add account</button>
+          <select id="sort" class="sort" data-i18n-aria="sort.label">
+            <option value="custom" data-i18n="sort.custom"></option>
+            <option value="last_played" data-i18n="sort.last_played"></option>
+            <option value="rank" data-i18n="sort.rank"></option>
+            <option value="name" data-i18n="sort.name"></option>
+          </select>
+          <input id="search" type="search" autocomplete="off" />
+          <button id="add" class="outline" type="button" data-i18n="top.add"></button>
         </header>
         <ul id="accounts" class="grid"></ul>
         <div id="empty" class="empty hidden">
           <h2 id="empty-title"></h2>
           <p id="empty-text" class="muted"></p>
-          <button id="empty-add" class="primary" type="button">Add account</button>
+          <button id="empty-add" class="primary" type="button" data-i18n="empty.add"></button>
         </div>
       </section>
 
@@ -67,18 +81,19 @@
           <h2 id="detail-name"></h2>
           <div id="detail-user" class="muted"></div>
           <div id="detail-game" class="tag"></div>
+          <p id="detail-notes" class="notes-text hidden"></p>
           <div id="detail-alerts" class="alerts"></div>
           <dl id="detail-ranks" class="ranks"></dl>
-          <div class="updated"><small id="detail-updated" class="muted"></small><button id="refresh" class="ghost" type="button">↻ Refresh ranks</button></div>
+          <div class="updated"><small id="detail-updated" class="muted"></small><button id="refresh" class="ghost" type="button"></button></div>
           <div class="spacer"></div>
-          <button id="play" class="primary play" type="button">Play</button>
-          <button id="signin-only" class="outline" type="button">Sign in only</button>
+          <button id="play" class="primary play" type="button"></button>
+          <button id="signin-only" class="outline" type="button" data-i18n="detail.sign_in_only"></button>
           <div class="row">
-            <button id="edit" class="ghost" type="button">Edit</button>
-            <button id="delete" class="ghost danger" type="button">Delete</button>
+            <button id="edit" class="ghost" type="button" data-i18n="detail.edit"></button>
+            <button id="delete" class="ghost danger" type="button" data-i18n="detail.delete"></button>
           </div>
         </div>
-        <div id="detail-none" class="muted">Pick an account to get started.</div>
+        <div id="detail-none" class="muted" data-i18n="detail.none"></div>
       </aside>
 
       <div id="progress" class="overlay hidden" role="status" aria-live="polite">
@@ -86,30 +101,30 @@
           <div id="progress-art" class="art"></div>
           <h2 id="progress-title"></h2>
           <ol id="steps" class="steps">
-            <li>Prepare client</li>
-            <li>Sign in</li>
-            <li>Confirm</li>
-            <li>Launch</li>
+            <li data-i18n="progress.prepare"></li>
+            <li data-i18n="progress.sign_in"></li>
+            <li data-i18n="progress.confirm"></li>
+            <li data-i18n="progress.launch"></li>
           </ol>
           <p id="progress-text"></p>
-          <button id="cancel-switch" class="outline" type="button">Cancel</button>
+          <button id="cancel-switch" class="outline" type="button" data-i18n="progress.cancel"></button>
         </div>
       </div>
     </div>
 
-    <div id="banner" class="toast hidden" role="alert"><span id="banner-text"></span><button id="banner-close" type="button" aria-label="Dismiss">✕</button></div>
+    <div id="banner" class="toast hidden" role="alert"><span id="banner-text"></span><button id="banner-close" type="button" data-i18n-aria="toast.dismiss">✕</button></div>
 
     <dialog id="account-dialog">
       <form id="account-form" method="dialog" class="stack">
-        <h2 id="account-title">Add account</h2>
-        <label>Name this account<input name="label" placeholder="Valorant main" required /></label>
-        <label>Riot username<input name="username" autocomplete="off" required /></label>
-        <label>Password<input name="password" type="password" autocomplete="new-password" /></label>
-        <small id="password-hint" class="muted hidden">Leave empty to keep the saved password.</small>
-        <label>Riot ID (for ranks)<input name="riot_id" placeholder="Name#TAG, filled in when you sign in" autocomplete="off" pattern=".+#.+" title="Name#TAG" /></label>
-        <label>Region
+        <h2 id="account-title"></h2>
+        <label><span data-i18n="account.label"></span><input name="label" data-i18n-placeholder="account.label_ph" required /></label>
+        <label><span data-i18n="account.username"></span><input name="username" autocomplete="off" required /></label>
+        <label><span data-i18n="account.password"></span><input name="password" type="password" autocomplete="new-password" /></label>
+        <small id="password-hint" class="muted hidden" data-i18n="account.password_hint"></small>
+        <label><span data-i18n="account.riot_id"></span><input name="riot_id" data-i18n-placeholder="account.riot_id_ph" autocomplete="off" pattern=".+#.+" title="Name#TAG" /></label>
+        <label><span data-i18n="account.region"></span>
           <select name="region">
-            <option value="">Detect when I sign in</option>
+            <option value="" data-i18n="account.region_detect"></option>
             <option value="euw">Europe West</option><option value="eune">Europe Nordic &amp; East</option><option value="na">North America</option>
             <option value="kr">Korea</option><option value="br">Brazil</option><option value="lan">Latin America North</option>
             <option value="las">Latin America South</option><option value="oce">Oceania</option><option value="tr">Turkey</option>
@@ -118,47 +133,83 @@
             <option value="tw">Taiwan</option><option value="vn">Vietnam</option>
           </select>
         </label>
-        <label>Main game
+        <label><span data-i18n="account.game"></span>
           <select name="default_game">
-            <option value="">None</option>
-            <option value="valorant" data-win-only>Valorant</option>
-            <option value="league_of_legends">League of Legends</option>
-            <option value="tft">Teamfight Tactics</option>
-            <option value="runeterra" data-win-only>Legends of Runeterra</option>
+            <option value="" data-i18n="account.game_none"></option>
+            <option value="valorant" data-win-only data-i18n="game.valorant"></option>
+            <option value="league_of_legends" data-i18n="game.league_of_legends"></option>
+            <option value="tft" data-i18n="game.tft"></option>
+            <option value="runeterra" data-win-only data-i18n="game.runeterra"></option>
           </select>
         </label>
-        <label>Colour<input name="color" type="color" value="#ff4655" /></label>
-        <small class="muted">Your password stays on this computer, in Keychain / Credential Manager.</small>
+        <label><span data-i18n="account.color"></span><input name="color" type="color" value="#ff4655" /></label>
+        <label><span data-i18n="account.notes"></span><textarea name="notes" rows="2" maxlength="300" data-i18n-placeholder="account.notes_ph"></textarea></label>
+        <small class="muted" data-i18n="account.private"></small>
         <div class="row end">
-          <button type="button" id="account-cancel" class="ghost">Cancel</button>
-          <button type="submit" class="primary">Save</button>
+          <button type="button" id="account-cancel" class="ghost" data-i18n="common.cancel"></button>
+          <button type="submit" class="primary" data-i18n="common.save"></button>
         </div>
       </form>
     </dialog>
 
     <dialog id="settings-dialog">
       <form id="settings-form" method="dialog" class="stack">
-        <h2>Settings</h2>
-        <label class="check"><input type="checkbox" name="launch_game_after_login" /> Play launches the account's main game</label>
-        <label class="check"><input type="checkbox" name="show_on_logout" /> Open this app when I sign out of the Riot Client</label>
-        <label class="check"><input type="checkbox" name="autostart" /> Start with my computer (in the tray)</label>
-        <label class="check"><input type="checkbox" name="usage_stats" /> Send anonymous usage stats (install and app start, with OS and app version only)</label>
-        <small class="muted">Rank lookups send each account's Riot ID and region to op.gg. Passwords and usernames are never sent.</small>
+        <h2 data-i18n="settings.title"></h2>
+        <label><span data-i18n="settings.language"></span><select id="language"></select></label>
+        <label class="check"><input type="checkbox" name="launch_game_after_login" /> <span data-i18n="settings.launch"></span></label>
+        <label class="check"><input type="checkbox" name="show_on_logout" /> <span data-i18n="settings.show_on_logout"></span></label>
+        <label class="check"><input type="checkbox" name="autostart" /> <span data-i18n="settings.autostart"></span></label>
+        <label class="check"><input type="checkbox" name="usage_stats" /> <span data-i18n="settings.stats"></span></label>
+        <small class="muted" data-i18n="settings.ranks_privacy"></small>
         <fieldset class="stack">
-          <legend>PIN lock</legend>
-          <label id="current-pin-row">Current PIN<input name="current_pin" type="password" autocomplete="off" /></label>
-          <label>New PIN (empty = no PIN)<input name="new_pin" type="password" autocomplete="off" /></label>
-          <button type="button" id="save-pin" class="outline">Update PIN</button>
+          <legend data-i18n="settings.pin"></legend>
+          <label id="current-pin-row"><span data-i18n="settings.current_pin"></span><input name="current_pin" type="password" autocomplete="off" /></label>
+          <label><span data-i18n="settings.new_pin"></span><input name="new_pin" type="password" autocomplete="off" /></label>
+          <button type="button" id="save-pin" class="outline" data-i18n="settings.update_pin"></button>
+          <label id="auto-lock-row"><span data-i18n="settings.auto_lock"></span><select id="auto-lock"></select></label>
+        </fieldset>
+        <fieldset class="stack">
+          <legend data-i18n="settings.backup"></legend>
+          <small class="muted" data-i18n="settings.backup_text"></small>
+          <div class="row">
+            <button type="button" id="export-backup" class="outline" data-i18n="settings.export"></button>
+            <button type="button" id="import-backup" class="outline" data-i18n="settings.import"></button>
+          </div>
         </fieldset>
         <div class="row version-row">
-          <small class="muted">Version <span id="app-version"></span></small>
-          <button type="button" id="check-update" class="outline">Check for updates</button>
+          <small id="app-version" class="muted"></small>
+          <button type="button" id="check-update" class="outline" data-i18n="settings.check_updates"></button>
         </div>
-        <small class="credit">Developed by <strong>mH8am</strong></small>
-        <small class="muted">SwitchDeck is an independent tool. It is not made or endorsed by Riot Games.</small>
+        <small class="credit"><span data-i18n="settings.credit"></span> <strong>mH8am</strong></small>
+        <small class="muted" data-i18n="settings.disclaimer"></small>
         <div class="row end">
-          <button type="button" id="settings-cancel" class="ghost">Close</button>
-          <button type="submit" class="primary">Save</button>
+          <button type="button" id="settings-cancel" class="ghost" data-i18n="common.close"></button>
+          <button type="submit" class="primary" data-i18n="common.save"></button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="backup-dialog">
+      <form id="backup-form" method="dialog" class="stack">
+        <h2 id="backup-title"></h2>
+        <label><span data-i18n="backup.passphrase"></span><input name="passphrase" type="password" minlength="8" autocomplete="new-password" required /></label>
+        <label id="backup-confirm-row"><span data-i18n="backup.confirm"></span><input name="confirm" type="password" minlength="8" autocomplete="new-password" /></label>
+        <small class="muted" data-i18n="backup.hint"></small>
+        <small id="backup-error" class="error-text" aria-live="polite"></small>
+        <div class="row end">
+          <button type="button" id="backup-cancel" class="ghost" data-i18n="common.cancel"></button>
+          <button type="submit" class="primary" data-i18n="backup.continue"></button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="newpin-dialog">
+      <form id="newpin-form" method="dialog" class="stack">
+        <h2 data-i18n="newpin.title"></h2>
+        <p class="muted" data-i18n="newpin.text"></p>
+        <label><span data-i18n="newpin.label"></span><input name="pin" type="password" inputmode="numeric" autocomplete="off" /></label>
+        <div class="row end">
+          <button type="submit" class="primary" data-i18n="newpin.save"></button>
         </div>
       </form>
     </dialog>

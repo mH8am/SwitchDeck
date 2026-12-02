@@ -99,6 +99,7 @@ pub fn run() {
             commands::update_settings,
             commands::set_pin,
             commands::lock,
+            tray::set_tray_text,
             commands::unlock_with_os,
             commands::export_backup,
             commands::import_backup,
