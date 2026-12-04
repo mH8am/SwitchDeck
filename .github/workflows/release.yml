@@ -4,7 +4,7 @@ on:
   push:
     branches: [main]
     # Editing update.json, docs, tests, the dev-only sample data or workflows only changes what users are told; no new build needed.
-    paths-ignore: ["update.json", "**.md", "docs/**", "tests/**", "e2e/**", "src/devmock.ts", ".github/workflows/**"]
+    paths-ignore: ["update.json", "**.md", "docs/**", "tests/**", "e2e/**", "store/**", "src/devmock.ts", ".github/workflows/**"]
   # No tag trigger on purpose: publishing a draft creates a tag, and a second build then raced
   # with the first one over the same release files (and could replace good files with bad ones).
   workflow_dispatch:

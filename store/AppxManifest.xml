@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Microsoft Store package for SwitchDeck. {{VERSION}} is filled in by .github/workflows/store-msix.yml
+     (package.json version + ".0": the Store reserves the last number). The identity values come from
+     Partner Center → Product identity; they are public, not secrets. -->
+<Package
+  xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10"
+  xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10"
+  xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities"
+  IgnorableNamespaces="uap rescap">
+
+  <Identity
+    Name="mh8am.SwitchDeckAccountSwitcher"
+    Publisher="CN=FB3B7223-EED2-496F-AE7D-0539A40AE8F3"
+    Version="{{VERSION}}"
+    ProcessorArchitecture="x64" />
+
+  <Properties>
+    <DisplayName>SwitchDeck Account Switcher</DisplayName>
+    <PublisherDisplayName>mh8am</PublisherDisplayName>
+    <Logo>Assets\StoreLogo.png</Logo>
+  </Properties>
+
+  <Dependencies>
+    <TargetDeviceFamily Name="Windows.Desktop" MinVersion="10.0.17763.0" MaxVersionTested="10.0.26100.0" />
+  </Dependencies>
+
+  <Resources>
+    <Resource Language="en-us" />
+  </Resources>
+
+  <Applications>
+    <Application Id="SwitchDeck" Executable="switchdeck.exe" EntryPoint="Windows.FullTrustApplication">
+      <uap:VisualElements
+        DisplayName="SwitchDeck"
+        Description="Save several Riot Games accounts and switch between them in one click."
+        BackgroundColor="#0b0b0d"
+        Square150x150Logo="Assets\Square150x150Logo.png"
+        Square44x44Logo="Assets\Square44x44Logo.png" />
+    </Application>
+  </Applications>
+
+  <Capabilities>
+    <!-- Needed to start the Riot Client and talk to it like any desktop program (Microsoft asks for a reason when submitting). -->
+    <rescap:Capability Name="runFullTrust" />
+  </Capabilities>
+</Package>
