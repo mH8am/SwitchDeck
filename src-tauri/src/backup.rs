@@ -85,6 +85,7 @@ mod tests {
                 label: "Main".into(),
                 username: "player".into(),
                 default_game: None,
+                games: vec![],
                 color: None,
                 riot_id: None,
                 region: None,

@@ -141,6 +141,8 @@ export const tr: Record<Key, string> = {
   "account.region_detect": "Oturum açınca algıla",
   "account.game": "Ana oyun",
   "account.game_none": "Yok",
+  "account.games": "Bu hesabın oynadığı oyunlar",
+  "account.games_required": "En az bir oyun seç.",
   "account.color": "Renk",
   "account.notes": "Notlar",
   "account.notes_ph": "Smurf, sadece dereceli…",

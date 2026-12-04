@@ -8,6 +8,8 @@ export interface Account {
   label: string;
   username: string;
   default_game: Game | null;
+  /** The games this account plays: only these get a button. */
+  games: Game[];
   color: string | null;
   riot_id: string | null;
   region: string | null;
@@ -38,6 +40,7 @@ export interface AccountInput {
   username: string;
   password: string | null;
   default_game: Game | null;
+  games: Game[];
   color: string | null;
   riot_id: string | null;
   region: string | null;

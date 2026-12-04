@@ -141,6 +141,8 @@ export const fr: Record<Key, string> = {
   "account.region_detect": "Détecter à la connexion",
   "account.game": "Jeu principal",
   "account.game_none": "Aucun",
+  "account.games": "Jeux auxquels ce compte joue",
+  "account.games_required": "Choisissez au moins un jeu.",
   "account.color": "Couleur",
   "account.notes": "Notes",
   "account.notes_ph": "Smurf, classé uniquement…",

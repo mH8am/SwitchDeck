@@ -43,11 +43,11 @@ for (const lang of LANGS) {
   check(await page.locator("#detail").isVisible(), `[${lang}] detail panel opens`);
   check((await page.locator("#detail-notes").textContent())?.includes("ranked only"), `[${lang}] notes show in the panel`);
 
-  // One square button per game (Windows sample data): all four, the main game marked, and a click starts a switch.
+  // One square button per game this account plays (Ranked League plays three), the main one marked.
   const games = await page.locator("#play-games .game-btn").evaluateAll((b) => b.map((x) => [x.dataset.game, x.classList.contains("main")]));
   check(
-    JSON.stringify(games) === JSON.stringify([["valorant", false], ["league_of_legends", true], ["tft", false], ["runeterra", false]]),
-    `[${lang}] four game buttons, main game marked`,
+    JSON.stringify(games) === JSON.stringify([["valorant", false], ["league_of_legends", true], ["tft", false]]),
+    `[${lang}] buttons only for the account's three games, main game marked`,
   );
   check((await page.locator("#play-games .game-btn").first().getAttribute("title")).length > 4, `[${lang}] game buttons have a name on hover`);
   await page.locator('#play-games .game-btn[data-game="tft"]').click();
@@ -56,6 +56,21 @@ for (const lang of LANGS) {
   await page.reload();
   await page.waitForSelector(".tile");
   await page.locator(".tile").nth(1).click();
+  // The add dialog makes you choose games, and the main game can only be one of them.
+  await page.click("#add");
+  await page.fill('#account-form input[name="label"]', "New one");
+  await page.fill('#account-form input[name="username"]', "someone");
+  await page.fill('#account-form input[name="password"]', "pw");
+  check((await page.locator("#account-games .game-toggle").count()) === 4, `[${lang}] dialog offers the four games`);
+  check((await page.locator('#account-form select[name="default_game"] option').count()) === 1, `[${lang}] main game starts with only "None"`);
+  await page.click('#account-form button[type="submit"]');
+  check(await page.locator("#account-dialog").evaluate((d) => d.open), `[${lang}] saving without a game is refused`);
+  await page.click('#account-games .game-toggle[data-game="tft"]');
+  await page.click('#account-games .game-toggle[data-game="runeterra"]');
+  const mains = await page.locator('#account-form select[name="default_game"] option').evaluateAll((o) => o.map((x) => x.value));
+  check(JSON.stringify(mains) === JSON.stringify(["", "tft", "runeterra"]), `[${lang}] main game lists only the ticked games`);
+  await page.click("#account-cancel");
+
   // Right-click: accounts get a menu; the browser's own menu is blocked everywhere except text fields.
   await page.evaluate(() => {
     window.__contextPrevented = [];

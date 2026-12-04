@@ -20,6 +20,9 @@ pub enum Game {
 }
 
 impl Game {
+    /// Every game, in the order the interface shows them.
+    pub const ALL: [Game; 4] = [Game::Valorant, Game::LeagueOfLegends, Game::Tft, Game::Runeterra];
+
     /// Product id understood by `RiotClientServices --launch-product=`.
     pub fn product_id(self) -> &'static str {
         match self {
@@ -37,6 +40,10 @@ pub struct Account {
     pub label: String,
     pub username: String,
     pub default_game: Option<Game>,
+    /// The games this account plays: only these get a button. Older saves have none and are
+    /// filled in by `normalize_games` (the main game, or all of them).
+    #[serde(default)]
+    pub games: Vec<Game>,
     #[serde(default)]
     pub color: Option<String>,
     /// `Name#TAG`, used to look up ranks.
@@ -103,6 +110,8 @@ pub struct AccountInput {
     /// `None` on update = keep the stored password.
     pub password: Option<String>,
     pub default_game: Option<Game>,
+    #[serde(default)]
+    pub games: Vec<Game>,
     pub color: Option<String>,
     #[serde(default)]
     pub riot_id: Option<String>,
@@ -110,6 +119,18 @@ pub struct AccountInput {
     pub region: Option<String>,
     #[serde(default)]
     pub notes: Option<String>,
+}
+
+/// The account's games without repeats, in the interface's order. The main game is always one of
+/// them. An empty list becomes the main game, or every game when there is none (old saves).
+pub fn normalize_games(games: &[Game], main: Option<Game>) -> Vec<Game> {
+    let wanted = |g: &Game| games.contains(g) || main == Some(*g);
+    let list: Vec<Game> = Game::ALL.into_iter().filter(wanted).collect();
+    if list.is_empty() {
+        Game::ALL.to_vec()
+    } else {
+        list
+    }
 }
 
 fn clean(v: Option<String>) -> Option<String> {
@@ -187,6 +208,10 @@ impl Vault {
             Err(e) if e.kind() == std::io::ErrorKind::NotFound => Vec::new(),
             Err(e) => return Err(e.into()),
         };
+        let mut accounts: Vec<Account> = accounts;
+        for a in &mut accounts {
+            a.games = normalize_games(&a.games, a.default_game);
+        }
         Ok(Self { file, accounts: Mutex::new(accounts), secrets })
     }
 
@@ -218,6 +243,7 @@ impl Vault {
             id: uuid::Uuid::new_v4().to_string(),
             label: input.label.trim().to_string(),
             username: input.username.trim().to_string(),
+            games: normalize_games(&input.games, input.default_game),
             default_game: input.default_game,
             color: input.color,
             riot_id: clean(input.riot_id),
@@ -251,6 +277,7 @@ impl Vault {
         acc.label = input.label.trim().to_string();
         acc.username = input.username.trim().to_string();
         acc.default_game = input.default_game;
+        acc.games = normalize_games(&input.games, input.default_game);
         acc.color = input.color;
         acc.notes = clean(input.notes);
         let updated = acc.clone();
@@ -322,6 +349,7 @@ impl Vault {
                 username: a.username,
                 password: Some(password.to_string()),
                 default_game: a.default_game,
+                games: a.games,
                 color: a.color,
                 riot_id: a.riot_id,
                 region: a.region,
@@ -371,6 +399,7 @@ pub mod tests {
             username: format!("{label}_user"),
             password: pw.map(Into::into),
             default_game: Some(Game::Valorant),
+            games: vec![Game::Valorant],
             color: None,
             riot_id: Some("A#1".into()),
             region: Some("euw".into()),
@@ -458,6 +487,27 @@ pub mod tests {
         let a = v2.list().into_iter().find(|a| a.label == "a").unwrap();
         assert_eq!(a.notes.as_deref(), Some("smurf"));
         assert_eq!(&*v2.password(&a.id).unwrap(), "pw1");
+    }
+
+    #[test]
+    fn games_are_ordered_deduplicated_and_include_the_main_game() {
+        use Game::*;
+        assert_eq!(normalize_games(&[Tft, Valorant, Tft], None), [Valorant, Tft]);
+        assert_eq!(normalize_games(&[Tft], Some(LeagueOfLegends)), [LeagueOfLegends, Tft]);
+        // Old saves: no list yet.
+        assert_eq!(normalize_games(&[], Some(Tft)), [Tft]);
+        assert_eq!(normalize_games(&[], None), Game::ALL);
+    }
+
+    #[test]
+    fn old_accounts_without_games_get_their_main_game_on_open() {
+        let dir = tempfile::tempdir().unwrap();
+        let json = r#"[{"id":"x","label":"a","username":"u","default_game":"tft"},{"id":"y","label":"b","username":"v","default_game":null}]"#;
+        std::fs::write(dir.path().join("accounts.json"), json).unwrap();
+        let v = Vault::open(dir.path(), Box::new(MemStore::default())).unwrap();
+        let list = v.list();
+        assert_eq!(list[0].games, [Game::Tft]);
+        assert_eq!(list[1].games, Game::ALL);
     }
 
     #[test]

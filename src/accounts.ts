@@ -40,7 +40,7 @@ export function renderAll() {
 }
 
 function renderFilters() {
-  const ids: (Game | "all")[] = ["all", ...GAMES.filter((g) => store.snapshot.accounts.some((a) => a.default_game === g))];
+  const ids: (Game | "all")[] = ["all", ...GAMES.filter((g) => store.snapshot.accounts.some((a) => a.games.includes(g)))];
   const buttons = ids.map((id) => {
     const b = el("button", "rail-btn");
     b.type = "button";
@@ -71,8 +71,8 @@ function visibleAccounts() {
   return sorted(
     store.snapshot.accounts.filter(
       (a) =>
-        (store.filter === "all" || a.default_game === store.filter) &&
-        `${a.label} ${a.username} ${a.notes ?? ""} ${a.default_game ? gameName(a.default_game) : ""}`.toLowerCase().includes(query),
+        (store.filter === "all" || a.games.includes(store.filter)) &&
+        `${a.label} ${a.username} ${a.notes ?? ""} ${a.games.map(gameName).join(" ")}`.toLowerCase().includes(query),
     ),
   );
 }
@@ -149,7 +149,7 @@ export function renderDetail() {
 
 /** One square button per game: sign in and start that game. The account's main game is marked. */
 function renderGameButtons(acc: Account) {
-  const buttons = GAMES.filter((g) => playableOn(g, store.snapshot.platform)).map((game) => {
+  const buttons = GAMES.filter((g) => acc.games.includes(g) && playableOn(g, store.snapshot.platform)).map((game) => {
     const main = game === acc.default_game;
     const label = main ? t("detail.play_main", { game: gameName(game) }) : t("detail.play_game", { game: gameName(game) });
     const b = el("button", `game-btn${main ? " main" : ""}`);
@@ -327,6 +327,49 @@ function addDrag(li: HTMLElement) {
 // ---- Add / edit dialog ----
 let editingId: string | null = null;
 
+/** The games the dialog offers: only the ones that can run on this computer. */
+const dialogGames = () => GAMES.filter((g) => playableOn(g, store.snapshot.platform));
+const pickedGames = (form: HTMLFormElement) =>
+  [...form.querySelectorAll<HTMLInputElement>('input[name="games"]:checked')].map((i) => i.value as Game);
+
+/** The main game can only be one of the games the account plays. */
+function fillMainGame(form: HTMLFormElement, keep: Game | null) {
+  const select = (form.elements as any).default_game as HTMLSelectElement;
+  const none = el("option", "", t("account.game_none"));
+  none.value = "";
+  select.replaceChildren(
+    none,
+    ...pickedGames(form).map((g) => {
+      const o = el("option", "", gameName(g));
+      o.value = g;
+      return o;
+    }),
+  );
+  select.value = keep && pickedGames(form).includes(keep) ? keep : "";
+}
+
+function fillGameToggles(form: HTMLFormElement, picked: Game[]) {
+  $("account-games").replaceChildren(
+    ...dialogGames().map((game) => {
+      const label = el("label", "game-toggle");
+      label.dataset.game = game;
+      label.title = gameName(game);
+      const box = el("input");
+      box.type = "checkbox";
+      box.name = "games";
+      box.value = game;
+      box.checked = picked.includes(game);
+      box.addEventListener("change", () => {
+        const select = (form.elements as any).default_game as HTMLSelectElement;
+        box.setCustomValidity("");
+        fillMainGame(form, (select.value as Game) || null);
+      });
+      label.append(box, gameIcon(game), el("span", "game-toggle-name", gameName(game)));
+      return label;
+    }),
+  );
+}
+
 export function openAccountDialog(acc?: Account) {
   const form = $<HTMLFormElement>("account-form");
   editingId = acc?.id ?? null;
@@ -335,10 +378,12 @@ export function openAccountDialog(acc?: Account) {
   $("password-hint").classList.toggle("hidden", !acc);
   const f = form.elements as any;
   f.password.required = !acc;
+  // A new account starts with no game ticked: choosing is part of adding it.
+  fillGameToggles(form, acc?.games ?? []);
+  fillMainGame(form, acc?.default_game ?? null);
   if (acc) {
     f.label.value = acc.label;
     f.username.value = acc.username;
-    f.default_game.value = acc.default_game ?? "";
     f.color.value = accountColor(acc);
     f.riot_id.value = acc.riot_id ?? "";
     f.region.value = acc.region ?? "";
@@ -384,11 +429,19 @@ export function initAccounts(reloadState: () => Promise<void>) {
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
     const fd = new FormData(form);
+    const games = pickedGames(form);
+    if (games.length === 0) {
+      const first = form.querySelector<HTMLInputElement>('input[name="games"]');
+      first?.setCustomValidity(t("account.games_required"));
+      first?.reportValidity();
+      return;
+    }
     const input: AccountInput = {
       label: String(fd.get("label")),
       username: String(fd.get("username")),
       password: String(fd.get("password")) || null,
       default_game: (String(fd.get("default_game")) || null) as Game | null,
+      games,
       color: String(fd.get("color")),
       riot_id: String(fd.get("riot_id")) || null,
       region: String(fd.get("region")) || null,

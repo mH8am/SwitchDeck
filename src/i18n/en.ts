@@ -140,6 +140,8 @@ export const en = {
   "account.region_detect": "Detect when I sign in",
   "account.game": "Main game",
   "account.game_none": "None",
+  "account.games": "Games this account plays",
+  "account.games_required": "Pick at least one game.",
   "account.color": "Colour",
   "account.notes": "Notes",
   "account.notes_ph": "Smurf, ranked only…",

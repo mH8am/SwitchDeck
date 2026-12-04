@@ -141,6 +141,8 @@ export const ptBR: Record<Key, string> = {
   "account.region_detect": "Detectar ao entrar",
   "account.game": "Jogo principal",
   "account.game_none": "Nenhum",
+  "account.games": "Jogos que esta conta joga",
+  "account.games_required": "Escolha pelo menos um jogo.",
   "account.color": "Cor",
   "account.notes": "Notas",
   "account.notes_ph": "Smurf, só ranqueada…",

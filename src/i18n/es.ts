@@ -141,6 +141,8 @@ export const es: Record<Key, string> = {
   "account.region_detect": "Detectar al iniciar sesión",
   "account.game": "Juego principal",
   "account.game_none": "Ninguno",
+  "account.games": "Juegos a los que juega esta cuenta",
+  "account.games_required": "Elige al menos un juego.",
   "account.color": "Color",
   "account.notes": "Notas",
   "account.notes_ph": "Smurf, solo clasificatorias…",

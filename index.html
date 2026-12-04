@@ -136,14 +136,12 @@
             <option value="tw">Taiwan</option><option value="vn">Vietnam</option>
           </select>
         </label>
+        <fieldset class="games-field">
+          <legend data-i18n="account.games"></legend>
+          <div id="account-games" class="game-toggles"></div>
+        </fieldset>
         <label><span data-i18n="account.game"></span>
-          <select name="default_game">
-            <option value="" data-i18n="account.game_none"></option>
-            <option value="valorant" data-win-only data-i18n="game.valorant"></option>
-            <option value="league_of_legends" data-i18n="game.league_of_legends"></option>
-            <option value="tft" data-i18n="game.tft"></option>
-            <option value="runeterra" data-win-only data-i18n="game.runeterra"></option>
-          </select>
+          <select name="default_game"></select>
         </label>
         <label><span data-i18n="account.color"></span><input name="color" type="color" value="#ff4655" /></label>
         <label><span data-i18n="account.notes"></span><textarea name="notes" rows="2" maxlength="300" data-i18n-placeholder="account.notes_ph"></textarea></label>

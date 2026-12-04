@@ -58,7 +58,7 @@ const DECAYS = /^(diamond|master|grandmaster|challenger)/i;
 export function decayNote(a: Account): string | null {
   const d = a.info.decay;
   if (d && (d.solo_days !== null || d.flex_days !== null)) return null;
-  if (!a.info.lol && a.default_game !== "league_of_legends") return null;
+  if (!a.info.lol && !a.games.includes("league_of_legends")) return null;
   if (d) return t("decay.below");
   if (a.info.lol && !DECAYS.test(a.info.lol.name)) return t("decay.solo_below");
   return t("decay.not_read");

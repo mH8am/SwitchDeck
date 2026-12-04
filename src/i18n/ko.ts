@@ -141,6 +141,8 @@ export const ko: Record<Key, string> = {
   "account.region_detect": "로그인 시 감지",
   "account.game": "주 게임",
   "account.game_none": "없음",
+  "account.games": "이 계정이 플레이하는 게임",
+  "account.games_required": "게임을 하나 이상 선택하세요.",
   "account.color": "색상",
   "account.notes": "메모",
   "account.notes_ph": "부계정, 랭크 전용…",

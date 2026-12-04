@@ -77,7 +77,7 @@ function openMenu(items: Item[], x: number, y: number) {
 
 function accountItems(a: Account, act: MenuActions): Item[] {
   const busy = store.busy;
-  const items: Item[] = GAMES.filter((g) => playableOn(g, store.snapshot.platform)).map((game) => ({
+  const items: Item[] = GAMES.filter((g) => a.games.includes(g) && playableOn(g, store.snapshot.platform)).map((game) => ({
     label: game === a.default_game ? t("detail.play_main", { game: gameName(game) }) : t("detail.play_game", { game: gameName(game) }),
     run: () => act.play(a, game),
     disabled: busy,

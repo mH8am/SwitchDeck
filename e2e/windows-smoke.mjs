@@ -112,6 +112,7 @@ try {
     await page.fill('#account-form input[name="username"]', "e2e_user");
     await page.fill('#account-form input[name="password"]', "not-a-real-password");
     await page.fill('#account-form textarea[name="notes"]', "made by the test");
+    await page.click('#account-games .game-toggle[data-game="league_of_legends"]');
     await page.click('#account-form button[type="submit"]');
     await page.waitForSelector(".tile");
     if ((await page.locator(".tile").count()) !== 1) throw new Error("expected exactly one account");
