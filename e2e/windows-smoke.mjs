@@ -3,7 +3,7 @@
 // Rust backend behind it (Credential Manager, settings file, window controls).
 // Not covered: a real Riot sign-in (no Riot Client on the build machine) and macOS.
 // Usage: build with `npx tauri build --debug --no-bundle`, then `node e2e/windows-smoke.mjs`.
-import { spawn } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
 import { mkdirSync, existsSync, writeFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -59,6 +59,16 @@ async function waitForDebugPort() {
     await sleep(500);
   }
   throw new Error("The app's debugging port never opened (is WebView2 installed?).");
+}
+
+// What to look at when the app can't be reached: is WebView2 running, with which arguments, and what is listening.
+function diagnose() {
+  const run = (cmd, args) => spawnSync(cmd, args, { encoding: "utf8" }).stdout?.trim() ?? "";
+  log("--- diagnostics ---");
+  log("app log:\n" + (appLog.trim() || "(empty)"));
+  log("WebView2 processes:\n" + (run("powershell", ["-NoProfile", "-Command",
+    "Get-CimInstance Win32_Process -Filter \"name='msedgewebview2.exe'\" | Select-Object -First 2 | ForEach-Object { $_.CommandLine }"]) || "(none running)"));
+  log("listening on 9222?\n" + (run("powershell", ["-NoProfile", "-Command", "netstat -ano | Select-String ':9222'"]) || "(nothing)"));
 }
 
 let browser, page;
@@ -207,6 +217,7 @@ try {
 } catch (e) {
   results.push({ name: `setup: ${e.message.split("\n")[0]}`, ok: false });
   log(`FAIL setup\n     ${e.message}`);
+  diagnose();
   if (page) await shot("fail-setup").catch(() => {});
 } finally {
   writeFileSync(join(OUT, "app.log"), appLog);

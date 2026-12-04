@@ -1,0 +1,17 @@
+{
+  "app": {
+    "windows": [
+      {
+        "label": "main",
+        "title": "SwitchDeck",
+        "width": 1080,
+        "height": 680,
+        "minWidth": 860,
+        "minHeight": 560,
+        "theme": "Dark",
+        "resizable": true,
+        "additionalBrowserArgs": "--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection --remote-debugging-port=9222"
+      }
+    ]
+  }
+}
