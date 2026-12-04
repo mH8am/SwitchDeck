@@ -133,7 +133,8 @@ impl LocalApi {
         let http = reqwest::Client::builder()
             // The client uses a self-signed cert; we only ever talk to 127.0.0.1.
             .danger_accept_invalid_certs(true)
-            .timeout(Duration::from_secs(8))
+            // A slow PC can leave the client busy for a while (especially while a game starts).
+            .timeout(Duration::from_secs(20))
             .build()
             .map_err(|e| AppError::Unknown(e.to_string()))?;
         Ok(Self { base, password, http })

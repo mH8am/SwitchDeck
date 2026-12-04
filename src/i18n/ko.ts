@@ -195,6 +195,7 @@ export const ko: Record<Key, string> = {
 
   "err.ClientNotInstalled": "Riot Client가 설치되어 있지 않거나 찾을 수 없습니다.",
   "err.ClientNotResponding": "Riot Client가 응답하지 않습니다. 닫은 후 다시 전환해 보세요.",
+  "err.ClientSlow": "Riot Client의 응답이 매우 느립니다(PC가 바쁠 수 있습니다). 1분 기다린 후 게임이 시작되었는지 확인하고, 시작되지 않았을 때만 게임 버튼을 다시 누르세요.",
   "err.GameRunning": "게임이 실행 중입니다. 계정을 전환하기 전에 게임을 종료하세요.",
   "err.InvalidCredentials": "이 계정의 사용자 이름 또는 비밀번호가 올바르지 않습니다.",
   "err.MultifactorRequired": "이 계정은 2FA 코드가 필요합니다. Riot Client 창에 입력하세요.",

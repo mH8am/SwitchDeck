@@ -7,6 +7,8 @@ pub enum AppError {
     ClientNotInstalled,
     #[error("Riot Client did not respond. Try closing it and switching again.")]
     ClientNotResponding,
+    #[error("Riot Client is very slow to answer (the PC may be busy). Wait a minute and check whether the game started; press the game button again only if it did not.")]
+    ClientSlow,
     #[error("A game is running. Close it before switching accounts.")]
     GameRunning,
     #[error("Wrong username or password for this account.")]
@@ -48,6 +50,7 @@ impl AppError {
         match self {
             AppError::ClientNotInstalled => "ClientNotInstalled",
             AppError::ClientNotResponding => "ClientNotResponding",
+            AppError::ClientSlow => "ClientSlow",
             AppError::GameRunning => "GameRunning",
             AppError::InvalidCredentials => "InvalidCredentials",
             AppError::MultifactorRequired => "MultifactorRequired",
@@ -70,6 +73,14 @@ impl AppError {
 }
 
 impl AppError {
+    /// "Not responding" after a long wait is reported as slowness, not as a broken client.
+    pub fn into_slow(self) -> AppError {
+        match self {
+            AppError::ClientNotResponding => AppError::ClientSlow,
+            other => other,
+        }
+    }
+
     /// The variable part of the message, so the UI can translate the rest.
     pub fn detail(&self) -> Option<String> {
         match self {

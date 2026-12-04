@@ -195,6 +195,7 @@ export const fr: Record<Key, string> = {
 
   "err.ClientNotInstalled": "Le Riot Client n'est pas installé (ou introuvable).",
   "err.ClientNotResponding": "Le Riot Client n'a pas répondu. Fermez-le et réessayez.",
+  "err.ClientSlow": "Le Riot Client met très longtemps à répondre (le PC est peut-être occupé). Attendez une minute et vérifiez si le jeu a démarré ; ne rappuyez sur le bouton du jeu que s'il n'a pas démarré.",
   "err.GameRunning": "Un jeu est en cours. Fermez-le avant de changer de compte.",
   "err.InvalidCredentials": "Nom d'utilisateur ou mot de passe incorrect pour ce compte.",
   "err.MultifactorRequired": "Ce compte demande un code 2FA. Saisissez-le dans la fenêtre du Riot Client.",

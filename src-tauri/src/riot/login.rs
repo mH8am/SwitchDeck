@@ -98,17 +98,24 @@ async fn launch_game(api: &LocalApi, game: Game, user: &super::local_api::Signed
             return Err(AppError::Banned(describe_ban(ban, now_ms())));
         }
     }
-    // Right after a sign-in the launcher needs a few seconds to become ready.
-    let end = Instant::now() + Duration::from_secs(25);
+    // Right after a sign-in the launcher needs a few seconds to become ready, and on a slow PC the
+    // client can be too busy to answer for a while: keep asking instead of giving up at once.
+    let end = Instant::now() + Duration::from_secs(90);
+    let mut last_error = None;
     loop {
-        match api.launch(game.product_id()).await? {
+        match api.launch(game.product_id()).await {
             // 423: it is already launching or running.
-            200..=299 | 423 => return Ok(()),
-            424 => return Err(AppError::Unknown("The game needs an update. Riot Client is updating it; press Play again when it finishes.".into())),
-            status if Instant::now() >= end => {
+            Ok(200..=299) | Ok(423) => return Ok(()),
+            Ok(424) => return Err(AppError::Unknown("The game needs an update. Riot Client is updating it; press the game button again when it finishes.".into())),
+            Ok(status) if Instant::now() >= end => {
                 return Err(AppError::Unknown(format!("Riot could not start the game (error {status}). Check that it is installed.")))
             }
-            _ => sleep(Duration::from_secs(1)).await,
+            Ok(_) => sleep(Duration::from_secs(1)).await,
+            Err(e) if Instant::now() >= end => return Err(last_error.unwrap_or(e).into_slow()),
+            Err(e) => {
+                last_error = Some(e);
+                sleep(Duration::from_secs(2)).await;
+            }
         }
     }
 }

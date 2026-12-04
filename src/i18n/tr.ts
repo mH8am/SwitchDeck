@@ -195,6 +195,7 @@ export const tr: Record<Key, string> = {
 
   "err.ClientNotInstalled": "Riot Client yüklü değil (veya bulunamadı).",
   "err.ClientNotResponding": "Riot Client yanıt vermedi. Kapatıp tekrar dene.",
+  "err.ClientSlow": "Riot Client çok geç yanıt veriyor (bilgisayar meşgul olabilir). Bir dakika bekle ve oyunun açılıp açılmadığına bak; oyun düğmesine yalnızca açılmadıysa tekrar bas.",
   "err.GameRunning": "Bir oyun açık. Hesap değiştirmeden önce kapat.",
   "err.InvalidCredentials": "Bu hesap için kullanıcı adı veya parola yanlış.",
   "err.MultifactorRequired": "Bu hesap 2FA kodu istiyor. Kodu Riot Client penceresine gir.",

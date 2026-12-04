@@ -194,6 +194,7 @@ export const en = {
 
   "err.ClientNotInstalled": "Riot Client is not installed (or could not be found).",
   "err.ClientNotResponding": "Riot Client did not respond. Try closing it and switching again.",
+  "err.ClientSlow": "Riot Client is very slow to answer (the PC may be busy). Wait a minute and check whether the game started; press the game button again only if it did not.",
   "err.GameRunning": "A game is running. Close it before switching accounts.",
   "err.InvalidCredentials": "Wrong username or password for this account.",
   "err.MultifactorRequired": "This account needs a 2FA code. Enter it in the Riot Client window.",

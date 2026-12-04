@@ -177,7 +177,8 @@ async fn start_headless(services: &PathBuf) -> AppResult<(Lockfile, LocalApi)> {
     }
     args.insert(0, "--headless".into());
     spawn(services, &args)?;
-    let end = Instant::now() + Duration::from_secs(60);
+    // Slow PCs can take well over a minute to bring the client service up.
+    let end = Instant::now() + Duration::from_secs(120);
     loop {
         if let Some(lock) = Lockfile::read() {
             let api = LocalApi::new(&lock)?;
@@ -196,7 +197,7 @@ async fn start_headless(services: &PathBuf) -> AppResult<(Lockfile, LocalApi)> {
 
 async fn sign_out(api: &LocalApi) -> AppResult<()> {
     api.sign_out().await?;
-    let end = Instant::now() + Duration::from_secs(20);
+    let end = Instant::now() + Duration::from_secs(45);
     while api.login_state().await.as_deref() != Some("PendingLoginStrategy") {
         if Instant::now() >= end {
             return Err(AppError::Unknown("Could not sign out of the previous account. Sign out in the Riot Client and try again.".into()));

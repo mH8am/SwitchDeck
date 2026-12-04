@@ -195,6 +195,7 @@ export const ptBR: Record<Key, string> = {
 
   "err.ClientNotInstalled": "O Riot Client não está instalado (ou não foi encontrado).",
   "err.ClientNotResponding": "O Riot Client não respondeu. Feche-o e tente trocar novamente.",
+  "err.ClientSlow": "O Riot Client está demorando muito para responder (o PC pode estar ocupado). Espere um minuto e veja se o jogo abriu; só clique no botão do jogo de novo se não abriu.",
   "err.GameRunning": "Há um jogo aberto. Feche-o antes de trocar de conta.",
   "err.InvalidCredentials": "Usuário ou senha incorretos para esta conta.",
   "err.MultifactorRequired": "Esta conta precisa de um código 2FA. Digite-o na janela do Riot Client.",
