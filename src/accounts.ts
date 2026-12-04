@@ -1,33 +1,16 @@
 // The account grid, the detail panel, switching, and the add/edit dialog.
 import { api, events, type Account, type AccountInput, type Game, type SessionStatus } from "./api";
 import { $, el } from "./dom";
+import { GAMES, gameIcon, playableOn } from "./games";
 import { errorText, t, type Key } from "./i18n";
 import { ago, banLines, bestRank, canLookUp, decayLines, decayNote, rankOf, rankScore, rankText, ranksAreStale } from "./insights";
 import { selected, store, type SortBy } from "./store";
 import { toast } from "./toast";
 
-const GAMES: Game[] = ["valorant", "league_of_legends", "tft", "runeterra"];
 // Game logos for the sidebar. Vite turns these imports into URLs of real files (see vite.config.ts).
-import valorantIcon from "./icons/valorant.png";
-import leagueIcon from "./icons/league_of_legends.svg";
-import tftIcon from "./icons/tft.svg";
-import runeterraIcon from "./icons/runeterra.png";
-
-const GAME_ICON: Record<Game, string> = {
-  valorant: valorantIcon,
-  league_of_legends: leagueIcon,
-  tft: tftIcon,
-  runeterra: runeterraIcon,
-};
-
 /** The sidebar icon: the game's logo as a one-colour shape that takes the button's text colour, or a grid for "All". */
 function filterIcon(id: Game | "all"): HTMLElement {
-  if (id !== "all") {
-    const icon = el("span", "glyph-mask");
-    icon.style.setProperty("--icon", `url("${GAME_ICON[id]}")`);
-    icon.setAttribute("aria-hidden", "true"); // the game's name is written right below
-    return icon;
-  }
+  if (id !== "all") return gameIcon(id);
   const grid = el("span", "glyph grid-glyph");
   grid.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="8" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/><rect x="13" y="13" width="8" height="8" rx="1.5"/></svg>';
   return grid;
@@ -160,10 +143,26 @@ export function renderDetail() {
   $("detail-notes").textContent = acc.notes ?? "";
   $("detail-notes").classList.toggle("hidden", !acc.notes);
   renderInsights(acc);
-  const playsGame = !!acc.default_game && store.snapshot.settings.launch_game_after_login;
-  $("play").textContent = playsGame ? t("detail.play") : t("detail.sign_in");
-  $("signin-only").classList.toggle("hidden", !playsGame);
-  for (const id of ["play", "signin-only", "edit", "delete"]) $<HTMLButtonElement>(id).disabled = store.busy;
+  renderGameButtons(acc);
+  for (const id of ["signin-only", "edit", "delete"]) $<HTMLButtonElement>(id).disabled = store.busy;
+}
+
+/** One square button per game: sign in and start that game. The account's main game is marked. */
+function renderGameButtons(acc: Account) {
+  const buttons = GAMES.filter((g) => playableOn(g, store.snapshot.platform)).map((game) => {
+    const main = game === acc.default_game;
+    const label = main ? t("detail.play_main", { game: gameName(game) }) : t("detail.play_game", { game: gameName(game) });
+    const b = el("button", `game-btn${main ? " main" : ""}`);
+    b.type = "button";
+    b.dataset.game = game;
+    b.title = label;
+    b.setAttribute("aria-label", label);
+    b.disabled = store.busy;
+    b.append(gameIcon(game));
+    b.addEventListener("click", () => void doSwitch(acc, game));
+    return b;
+  });
+  $("play-games").replaceChildren(...buttons);
 }
 
 function renderInsights(acc: Account) {
@@ -279,7 +278,8 @@ async function onFinished(ok: boolean, id: string, error: unknown) {
   setSession(await api.status());
 }
 
-export async function doSwitch(acc: Account, launch?: boolean) {
+/** `launch`: a game to start, "none" to only sign in, or nothing for the main game (when that setting is on). */
+export async function doSwitch(acc: Account, launch?: Game | "none") {
   if (store.busy) return;
   select(acc.id);
   toast(null);
@@ -367,8 +367,7 @@ export function initAccounts(reloadState: () => Promise<void>) {
     const acc = selected();
     if (acc) f(acc);
   };
-  $("play").addEventListener("click", withSelected((a) => void doSwitch(a)));
-  $("signin-only").addEventListener("click", withSelected((a) => void doSwitch(a, false)));
+  $("signin-only").addEventListener("click", withSelected((a) => void doSwitch(a, "none")));
   $("edit").addEventListener("click", withSelected((a) => openAccountDialog(a)));
   $("delete").addEventListener("click", withSelected((a) => void doDelete(a)));
   $("refresh").addEventListener("click", withSelected((a) => void refreshRanks(a.id)));

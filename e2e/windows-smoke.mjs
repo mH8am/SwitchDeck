@@ -141,7 +141,7 @@ try {
   });
 
   await step("switching without a Riot Client fails with a clear message", async () => {
-    await page.click("#play");
+    await page.click('.game-btn[data-game="league_of_legends"]');
     await expectText("#banner-text", /Riot Client is not installed/);
     if (!(await page.locator("#progress").evaluate((n) => n.classList.contains("hidden")))) throw new Error("progress screen stayed open");
     await shot("04-switch-error");

@@ -62,6 +62,8 @@ export const ko: Record<Key, string> = {
   "detail.play": "플레이",
   "detail.sign_in": "로그인",
   "detail.sign_in_only": "로그인만",
+  "detail.play_game": "{game} 플레이",
+  "detail.play_main": "{game} 플레이 (주 게임)",
   "detail.edit": "편집",
   "detail.delete": "삭제",
   "detail.refresh": "↻ 티어 새로고침",
@@ -149,7 +151,7 @@ export const ko: Record<Key, string> = {
 
   "settings.title": "설정",
   "settings.language": "언어",
-  "settings.launch": "플레이 시 계정의 주 게임 실행",
+  "settings.launch": "더블클릭, Enter, 트레이는 계정의 주 게임을 실행합니다",
   "settings.show_on_logout": "Riot Client에서 로그아웃하면 이 앱 열기",
   "settings.autostart": "컴퓨터 시작 시 실행 (트레이)",
   "settings.stats": "익명 사용 통계 보내기 (설치, 실행, 전환 결과 및 오류; 계정 정보 없음)",

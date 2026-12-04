@@ -107,7 +107,7 @@ pub fn refresh(app: &AppHandle) {
 fn switch_from_tray(app: AppHandle, id: String) {
     tauri::async_runtime::spawn(async move {
         let label = app.state::<AppState>().vault.get(&id).map(|a| a.label).unwrap_or_default();
-        let result = commands::run_switch(&app, &id, None).await;
+        let result = commands::run_switch(&app, &id, commands::Launch::Default).await;
         let body = match &result {
             Ok(()) => text().signed_in_as.replace("{name}", &label),
             Err(e) => e.to_string(),

@@ -62,6 +62,8 @@ export const tr: Record<Key, string> = {
   "detail.play": "Oyna",
   "detail.sign_in": "Oturum aç",
   "detail.sign_in_only": "Yalnızca oturum aç",
+  "detail.play_game": "{game} oyna",
+  "detail.play_main": "{game} oyna (ana oyun)",
   "detail.edit": "Düzenle",
   "detail.delete": "Sil",
   "detail.refresh": "↻ Rütbeleri yenile",
@@ -149,7 +151,7 @@ export const tr: Record<Key, string> = {
 
   "settings.title": "Ayarlar",
   "settings.language": "Dil",
-  "settings.launch": "Oyna, hesabın ana oyununu başlatsın",
+  "settings.launch": "Çift tıklama, Enter ve tepsi hesabın ana oyununu başlatır",
   "settings.show_on_logout": "Riot Client'tan çıkış yapınca bu uygulamayı aç",
   "settings.autostart": "Bilgisayarla birlikte başlat (bildirim alanında)",
   "settings.stats": "Anonim kullanım istatistikleri gönder (kurulum, açılış, geçiş sonuçları ve çökmeler; hesap verisi yok)",

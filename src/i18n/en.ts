@@ -61,6 +61,8 @@ export const en = {
   "detail.play": "Play",
   "detail.sign_in": "Sign in",
   "detail.sign_in_only": "Sign in only",
+  "detail.play_game": "Play {game}",
+  "detail.play_main": "Play {game} (main game)",
   "detail.edit": "Edit",
   "detail.delete": "Delete",
   "detail.refresh": "↻ Refresh ranks",
@@ -148,7 +150,7 @@ export const en = {
 
   "settings.title": "Settings",
   "settings.language": "Language",
-  "settings.launch": "Play launches the account's main game",
+  "settings.launch": "Double-click, Enter and the tray start the account's main game",
   "settings.show_on_logout": "Open this app when I sign out of the Riot Client",
   "settings.autostart": "Start with my computer (in the tray)",
   "settings.stats": "Send anonymous usage stats (install, app start, switch results and crashes; no account data)",

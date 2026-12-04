@@ -14,7 +14,7 @@ Save several accounts and switch between them in one click. Works with the Riot 
 *The pictures use sample accounts.*
 
 ## What it does
-- One click: signs out, signs in to the account you pick, and starts its game.
+- One click: signs out, signs in to the account you pick, and starts the game you choose. Each account has a square button per game (Valorant, League of Legends, TFT, Runeterra), so the same account can play whichever you feel like today.
 - Comes to the front when you sign out of the Riot Client.
 - Switch from the tray menu without opening the window.
 - LoL and TFT ranks, ban warnings, a League rank decay countdown, and when you last played each account.
@@ -36,7 +36,7 @@ You need the Riot Client installed.
 
 ## First use
 1. Press **+ Add account** and enter a name, Riot username, password and main game.
-2. Select the account and press **Play**. The Riot Client restarts and signs in.
+2. Select the account and press the button of the game you want to play (or **Sign in only**). The Riot Client restarts and signs in.
 3. If Riot asks for a captcha or 2FA code, finish it in the Riot window.
 
 The Riot ID and region fill in after the first sign-in.

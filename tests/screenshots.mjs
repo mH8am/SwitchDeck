@@ -18,7 +18,7 @@ await page.locator(".tile").nth(1).click();
 await page.screenshot({ path: `${OUT}screenshot.png` });
 
 // 2. Switching: the progress screen.
-await page.click("#play");
+await page.click('.game-btn[data-game="league_of_legends"]');
 await page.waitForSelector("#progress:not(.hidden)");
 await page.waitForTimeout(300);
 await page.screenshot({ path: `${OUT}screenshot-switching.png` });

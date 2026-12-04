@@ -85,7 +85,6 @@ fieldset { border: 1px solid var(--line); border-radius: 6px; }
 .panel { display: flex; flex-direction: column; padding: 20px; background: var(--panel); border-left: 1px solid var(--line); min-height: 0; overflow-y: auto; }
 .detail { display: flex; flex-direction: column; gap: 10px; flex: 1; }
 .tag { justify-self: start; align-self: flex-start; padding: 3px 9px; border: 1px solid var(--line); border-radius: 2px; font-size: 13px; color: var(--muted); }
-button.play { padding: 15px; font-size: 24px; }
 #detail-none { margin: auto; text-align: center; }
 
 .overlay { position: absolute; inset: 0; display: grid; place-items: center; background: #0b0b0def; z-index: 5; animation: fade 0.2s; }
@@ -189,3 +188,13 @@ button.link:hover:not(:disabled) { color: var(--text); }
 .ctx-item.danger { color: var(--accent); }
 .ctx-item.danger:hover:not(:disabled) { background: #ff465522; color: var(--accent); }
 .ctx-sep { height: 1px; margin: 5px 4px; background: var(--line); }
+
+/* One square button per game */
+.play-label { font-family: var(--display); text-transform: uppercase; letter-spacing: 0.08em; font-size: 12px; color: var(--muted); margin-top: 2px; }
+.play-games { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 8px; }
+.game-btn { aspect-ratio: 1; padding: 0; display: grid; place-items: center; color: var(--muted); background: var(--card); border: 1px solid var(--line); border-radius: 6px; }
+.game-btn .glyph-mask { width: 52%; height: 52%; }
+.game-btn:hover:not(:disabled) { color: var(--text); border-color: var(--accent); background: #ff465518; }
+.game-btn.main { color: var(--text); border-color: var(--accent); background: #ff465526; box-shadow: inset 0 0 0 1px var(--accent); }
+.game-btn.main:hover:not(:disabled) { background: #ff465540; }
+.game-btn:active:not(:disabled) { transform: translateY(1px); }

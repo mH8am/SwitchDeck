@@ -1,16 +1,18 @@
 // Right-click menus. Accounts get an action menu, empty space gets "Add account" and
 // "Settings", text fields keep the normal copy/paste menu, and everywhere else the browser's
 // own menu (Reload, Inspect, Back…) is switched off because it has no use in this app.
-import type { Account } from "./api";
+import type { Account, Game } from "./api";
 import { $, el } from "./dom";
 import { t } from "./i18n";
+import { gameName } from "./accounts";
+import { GAMES, playableOn } from "./games";
 import { canLookUp } from "./insights";
 import { store } from "./store";
 import { toast } from "./toast";
 
 export interface MenuActions {
   select(id: string): void;
-  play(a: Account, launch?: boolean): void;
+  play(a: Account, launch?: Game | "none"): void;
   refresh(a: Account): void;
   edit(a: Account): void;
   remove(a: Account): void;
@@ -75,11 +77,13 @@ function openMenu(items: Item[], x: number, y: number) {
 
 function accountItems(a: Account, act: MenuActions): Item[] {
   const busy = store.busy;
-  const playsGame = !!a.default_game && store.snapshot.settings.launch_game_after_login;
-  const items: Item[] = [
-    { label: playsGame ? t("detail.play") : t("detail.sign_in"), run: () => act.play(a), disabled: busy, primary: true },
-  ];
-  if (playsGame) items.push({ label: t("detail.sign_in_only"), run: () => act.play(a, false), disabled: busy });
+  const items: Item[] = GAMES.filter((g) => playableOn(g, store.snapshot.platform)).map((game) => ({
+    label: game === a.default_game ? t("detail.play_main", { game: gameName(game) }) : t("detail.play_game", { game: gameName(game) }),
+    run: () => act.play(a, game),
+    disabled: busy,
+    primary: game === a.default_game,
+  }));
+  items.push({ label: t("detail.sign_in_only"), run: () => act.play(a, "none"), disabled: busy });
   items.push("separator");
   if (canLookUp(a)) {
     items.push({ label: t("ctx.refresh_ranks"), run: () => act.refresh(a), disabled: store.refreshing.has(a.id) });

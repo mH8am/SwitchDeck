@@ -5,7 +5,7 @@ use crate::riot::local_api::now_ms;
 use crate::riot::login::{self, Progress, Reporter};
 use crate::settings::PublicSettings;
 use crate::state::AppState;
-use crate::vault::{Account, AccountInput, Rank};
+use crate::vault::{Account, AccountInput, Game, Rank};
 use crate::watcher::{self, SessionStatus};
 use serde::Serialize;
 use std::sync::atomic::Ordering;
@@ -135,9 +135,41 @@ struct SwitchEvent {
     error: Option<serde_json::Value>,
 }
 
+/// What to start after signing in.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Launch {
+    /// The account's main game, if "Play launches the main game" is on (double-click, Enter, tray).
+    Default,
+    /// Only sign in.
+    SignInOnly,
+    /// This game, whatever the account's main game is.
+    Game(Game),
+}
+
+impl Launch {
+    /// From the window: nothing or "default", "none" (only sign in), or a game id like "tft".
+    pub fn parse(text: Option<&str>) -> AppResult<Self> {
+        match text {
+            None | Some("default") => Ok(Launch::Default),
+            Some("none") => Ok(Launch::SignInOnly),
+            Some(id) => serde_json::from_value(serde_json::Value::String(id.to_string()))
+                .map(Launch::Game)
+                .map_err(|_| AppError::Unknown(format!("Unknown game: {id}"))),
+        }
+    }
+
+    pub fn game(self, main_game: Option<Game>, main_game_setting: bool) -> Option<Game> {
+        match self {
+            Launch::Default => main_game.filter(|_| main_game_setting),
+            Launch::SignInOnly => None,
+            Launch::Game(g) => Some(g),
+        }
+    }
+}
+
 /// One account switch, from the window or the tray. Emits `switch://started` and
 /// `switch://finished` so the window can show progress either way.
-pub async fn run_switch(app: &AppHandle, id: &str, launch: Option<bool>) -> AppResult<()> {
+pub async fn run_switch(app: &AppHandle, id: &str, launch: Launch) -> AppResult<()> {
     let state = app.state::<AppState>();
     require_unlocked(&state)?;
     if state.outdated.load(Ordering::SeqCst) {
@@ -149,8 +181,8 @@ pub async fn run_switch(app: &AppHandle, id: &str, launch: Option<bool>) -> AppR
     let _guard = SwitchGuard(&state);
     let account = state.vault.get(id)?;
     let password = state.vault.password(id)?;
-    let launch_default = launch.unwrap_or_else(|| state.settings.lock().unwrap().launch_game_after_login);
-    let game = if launch_default { account.default_game } else { None };
+    let setting = state.settings.lock().unwrap().launch_game_after_login;
+    let game = launch.game(account.default_game, setting);
     let _ = app.emit("switch://started", id);
     let reporter = EventReporter(app.clone());
     // Dropping the flow stops it at its next wait; typing itself is never cut mid-key.
@@ -176,8 +208,8 @@ pub async fn run_switch(app: &AppHandle, id: &str, launch: Option<bool>) -> AppR
 }
 
 #[tauri::command]
-pub async fn switch_account(id: String, launch: Option<bool>, app: AppHandle) -> AppResult<()> {
-    run_switch(&app, &id, launch).await
+pub async fn switch_account(id: String, launch: Option<String>, app: AppHandle) -> AppResult<()> {
+    run_switch(&app, &id, Launch::parse(launch.as_deref())?).await
 }
 
 #[tauri::command]
@@ -311,4 +343,29 @@ pub fn import_backup(path: String, passphrase: String, app: AppHandle, state: St
     let (added, skipped) = state.vault.import_entries(backup::open(&text, &passphrase)?)?;
     tray::refresh(&app);
     Ok(ImportReport { added, skipped })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn parses_what_the_window_sends() {
+        assert_eq!(Launch::parse(None).unwrap(), Launch::Default);
+        assert_eq!(Launch::parse(Some("default")).unwrap(), Launch::Default);
+        assert_eq!(Launch::parse(Some("none")).unwrap(), Launch::SignInOnly);
+        assert_eq!(Launch::parse(Some("tft")).unwrap(), Launch::Game(Game::Tft));
+        assert_eq!(Launch::parse(Some("league_of_legends")).unwrap(), Launch::Game(Game::LeagueOfLegends));
+        assert!(Launch::parse(Some("minecraft")).is_err());
+    }
+
+    #[test]
+    fn a_chosen_game_ignores_the_main_game_and_the_setting() {
+        let main = Some(Game::Valorant);
+        assert_eq!(Launch::Game(Game::Tft).game(main, false), Some(Game::Tft));
+        assert_eq!(Launch::Default.game(main, true), Some(Game::Valorant));
+        assert_eq!(Launch::Default.game(main, false), None);
+        assert_eq!(Launch::Default.game(None, true), None);
+        assert_eq!(Launch::SignInOnly.game(main, true), None);
+    }
 }

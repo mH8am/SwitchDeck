@@ -43,6 +43,19 @@ for (const lang of LANGS) {
   check(await page.locator("#detail").isVisible(), `[${lang}] detail panel opens`);
   check((await page.locator("#detail-notes").textContent())?.includes("ranked only"), `[${lang}] notes show in the panel`);
 
+  // One square button per game (Windows sample data): all four, the main game marked, and a click starts a switch.
+  const games = await page.locator("#play-games .game-btn").evaluateAll((b) => b.map((x) => [x.dataset.game, x.classList.contains("main")]));
+  check(
+    JSON.stringify(games) === JSON.stringify([["valorant", false], ["league_of_legends", true], ["tft", false], ["runeterra", false]]),
+    `[${lang}] four game buttons, main game marked`,
+  );
+  check((await page.locator("#play-games .game-btn").first().getAttribute("title")).length > 4, `[${lang}] game buttons have a name on hover`);
+  await page.locator('#play-games .game-btn[data-game="tft"]').click();
+  await page.waitForSelector("#progress:not(.hidden)");
+  check((await page.locator("#progress-title").textContent()).includes("Ranked League"), `[${lang}] clicking a game starts the switch`);
+  await page.reload();
+  await page.waitForSelector(".tile");
+  await page.locator(".tile").nth(1).click();
   // Right-click: accounts get a menu; the browser's own menu is blocked everywhere except text fields.
   await page.evaluate(() => {
     window.__contextPrevented = [];

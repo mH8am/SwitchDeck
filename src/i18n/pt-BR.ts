@@ -62,6 +62,8 @@ export const ptBR: Record<Key, string> = {
   "detail.play": "Jogar",
   "detail.sign_in": "Entrar",
   "detail.sign_in_only": "Só entrar",
+  "detail.play_game": "Jogar {game}",
+  "detail.play_main": "Jogar {game} (jogo principal)",
   "detail.edit": "Editar",
   "detail.delete": "Excluir",
   "detail.refresh": "↻ Atualizar elos",
@@ -149,7 +151,7 @@ export const ptBR: Record<Key, string> = {
 
   "settings.title": "Configurações",
   "settings.language": "Idioma",
-  "settings.launch": "Jogar abre o jogo principal da conta",
+  "settings.launch": "Clique duplo, Enter e a bandeja abrem o jogo principal da conta",
   "settings.show_on_logout": "Abrir este app quando eu sair do Riot Client",
   "settings.autostart": "Iniciar com o computador (na bandeja)",
   "settings.stats": "Enviar estatísticas anônimas (instalação, início, resultados das trocas e falhas; sem dados das contas)",

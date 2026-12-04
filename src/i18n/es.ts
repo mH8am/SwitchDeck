@@ -62,6 +62,8 @@ export const es: Record<Key, string> = {
   "detail.play": "Jugar",
   "detail.sign_in": "Iniciar sesión",
   "detail.sign_in_only": "Solo iniciar sesión",
+  "detail.play_game": "Jugar a {game}",
+  "detail.play_main": "Jugar a {game} (juego principal)",
   "detail.edit": "Editar",
   "detail.delete": "Eliminar",
   "detail.refresh": "↻ Actualizar rangos",
@@ -149,7 +151,7 @@ export const es: Record<Key, string> = {
 
   "settings.title": "Ajustes",
   "settings.language": "Idioma",
-  "settings.launch": "Jugar abre el juego principal de la cuenta",
+  "settings.launch": "El doble clic, Intro y la bandeja abren el juego principal de la cuenta",
   "settings.show_on_logout": "Abrir esta app cuando cierre sesión en el Riot Client",
   "settings.autostart": "Iniciar con el equipo (en la bandeja)",
   "settings.stats": "Enviar estadísticas anónimas (instalación, inicio, resultados de cambios y fallos; sin datos de cuentas)",
